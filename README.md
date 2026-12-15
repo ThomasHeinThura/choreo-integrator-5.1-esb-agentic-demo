@@ -22,18 +22,11 @@ A self-contained, vendor-neutral enterprise reference POC demonstrating **Choreo
 
 ## End-to-End Architecture
 
-```mermaid
-flowchart LR
-    UI["Showcase Console<br/>:9090 (HTML/CSS/JS)"] --> GW["AI Gateway Guardrails<br/>Injection Shield & PII Masking"]
-    GW --> AG["Choreo Labs Integrator 5.1<br/>4 Durable AI Agents + RAG + HITL"]
-    AG -->|Streamable HTTP JSON-RPC| MCP["MCP Tool Server<br/>:9091/mcp (8 Read Tools)"]
-    AG -->|Approved HITL Writes| ESB["ESB Mediation Gateway<br/>:8290 (Synapse REST & XML->JSON)"]
-    MCP -->|REST Mediation| ESB
-    ESB --> API["Core Enterprise API<br/>:8080 (FastAPI)"]
-    API --> DB[("PostgreSQL 18<br/>:5439 (3,530+ Records + Audit)")]
-```
+![Choreo Labs Integrator 5.1 End-to-End Architecture Animation](docs/images/architecture-flow.gif)
 
-Every read tool invoked by an agent travels through **MCP (`:9091`) -> ESB (`:8290`) -> Core API (`:8080`) -> PostgreSQL (`:5439`)**. Every state-changing write pauses automatically at the **Integrators' durable HITL gate** until a human clicks **Approve & Execute via ESB**, then writes through the ESB and persists an immutable receipt in PostgreSQL.
+> Interactive HTML drawing source: [`docs/architecture-animation.html`](docs/architecture-animation.html)
+
+Every read tool invoked by an agent travels through **MCP (`:9091`) -> ESB (`:8290`) -> Core API (`:8080`) -> PostgreSQL (`:5439`)**. Every state-changing write pauses automatically at the **Integrator 5.1 durable HITL gate** until a human clicks **Approve & Execute via ESB**, then writes through the ESB and persists an immutable receipt in PostgreSQL. Legacy EDI/XML feeds enter through `POST /esb/xml/purchase-order` and transform to JSON in flight.
 
 ---
 
@@ -156,7 +149,7 @@ docker compose down -v    # Stop and wipe PostgreSQL volume for a clean 3,530-ro
 ├── esb_gateway/        # Apache Synapse ESB APIs (16 REST routes + XML-to-JSON bridge on :8290)
 ├── core_backend/       # FastAPI + PostgreSQL 18 schema, 3,530-row deterministic seeder & audit store (:8080)
 ├── web/                # Apple-HIG inspired adaptive Light/Dark Showcase UI (HTML, CSS, Vanilla JS)
-├── docs/images/        # Integrator 5.1 IDE visual designer & Showcase UI screenshots
+├── docs/               # Animated HTML architecture drawing, GIF & IDE/UI screenshots
 ├── scripts/            # Environment helper scripts
 ├── docker-compose.yml  # 5-service stack with healthchecks and persistent volumes
 ├── run.sh / stop.sh    # One-command lifecycle scripts

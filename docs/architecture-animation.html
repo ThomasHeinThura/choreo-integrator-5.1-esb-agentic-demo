@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choreo Labs · Integrator 5.1 — End-to-End Architecture Animation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1280px;
+      height: 680px;
+      overflow: hidden;
+      background: #0B0D12;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      color: #F5F5F7;
+    }
+    svg {
+      display: block;
+      width: 1280px;
+      height: 680px;
+    }
+    .mono {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <svg id="stage" viewBox="0 0 1280 680" width="1280" height="680" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Blueprint dot grid -->
+      <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.05" fill="#232B3D" opacity="0.65" />
+      </pattern>
+
+      <!-- Subtle radial vignette -->
+      <radialGradient id="bgGlow" cx="50%" cy="42%" r="65%">
+        <stop offset="0%" stop-color="#131A2B" />
+        <stop offset="100%" stop-color="#0B0D12" />
+      </radialGradient>
+
+      <!-- Packet glow filters -->
+      <filter id="glowBlue" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="4" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      <filter id="glowAmber" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="4" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      <filter id="glowViolet" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="4" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <!-- Arrowhead markers -->
+      <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3385FF" />
+      </marker>
+      <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34D399" />
+      </marker>
+      <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FBBF24" />
+      </marker>
+      <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#A78BFA" />
+      </marker>
+    </defs>
+
+    <!-- Background & Blueprint Grid -->
+    <rect width="1280" height="680" fill="url(#bgGlow)" />
+    <rect id="gridLayer" width="1280" height="680" fill="url(#dotGrid)" opacity="0" />
+
+    <!-- Top Header Bar -->
+    <g id="headerGroup" opacity="0">
+      <circle cx="58" cy="48" r="6" fill="#3385FF" />
+      <circle cx="58" cy="48" r="11" fill="none" stroke="#3385FF" stroke-width="1.5" opacity="0.4" />
+      <text x="80" y="45" fill="#F5F5F7" font-size="20" font-weight="700" letter-spacing="-0.3">Choreo Labs · Integrator 5.1</text>
+      <text x="80" y="66" fill="#8E96A8" font-size="13" font-weight="500">End-to-End Enterprise ESB, Streamable HTTP MCP &amp; Governed Agentic AI Architecture</text>
+
+      <!-- Legend Pill -->
+      <rect x="774" y="30" width="458" height="36" rx="18" fill="#151922" stroke="#283146" stroke-width="1" />
+      <circle cx="798" cy="48" r="4.5" fill="#3385FF" />
+      <text x="810" y="52" fill="#B4BAC7" font-size="12" font-weight="600">AI &amp; MCP Read</text>
+      <circle cx="924" cy="48" r="4.5" fill="#FBBF24" />
+      <text x="936" y="52" fill="#B4BAC7" font-size="12" font-weight="600">HITL Governed Write</text>
+      <circle cx="1092" cy="48" r="4.5" fill="#A78BFA" />
+      <text x="1104" y="52" fill="#B4BAC7" font-size="12" font-weight="600">Legacy XML → JSON</text>
+    </g>
+
+    <!-- Subtle Tier Lane Labels -->
+    <g id="laneLabels" opacity="0">
+      <text x="48" y="114" fill="#5D677E" font-size="11" font-weight="700" letter-spacing="1.2" class="mono">AGENTIC EXPERIENCE &amp; GOVERNANCE LAYER</text>
+      <text x="48" y="360" fill="#5D677E" font-size="11" font-weight="700" letter-spacing="1.2" class="mono">INTEGRATION BUS &amp; DATA LAYER</text>
+    </g>
+
+    <!-- Connector Paths Layer -->
+    <g id="edgesLayer"></g>
+
+    <!-- Architecture Nodes Layer -->
+    <g id="nodesLayer"></g>
+
+    <!-- Animated Glowing Packets Layer -->
+    <g id="packetsLayer">
+      <!-- Read Flow Packet (Blue) -->
+      <g id="pktRead" opacity="0" filter="url(#glowBlue)">
+        <circle r="10" fill="#3385FF" opacity="0.28" />
+        <circle r="5.5" fill="#FFFFFF" stroke="#3385FF" stroke-width="2.5" />
+      </g>
+      <!-- HITL Write Packet (Amber) -->
+      <g id="pktWrite" opacity="0" filter="url(#glowAmber)">
+        <circle r="10" fill="#FBBF24" opacity="0.28" />
+        <circle r="5.5" fill="#FFFFFF" stroke="#FBBF24" stroke-width="2.5" />
+      </g>
+      <!-- Legacy XML Packet (Violet) -->
+      <g id="pktXml" opacity="0" filter="url(#glowViolet)">
+        <circle r="10" fill="#A78BFA" opacity="0.28" />
+        <circle r="5.5" fill="#FFFFFF" stroke="#A78BFA" stroke-width="2.5" />
+      </g>
+    </g>
+
+    <!-- Floating Status Callout Pills (illuminated during flow phases) -->
+    <g id="calloutPass" opacity="0" transform="translate(382, 254)">
+      <rect x="0" y="0" width="148" height="24" rx="12" fill="#0F2E22" stroke="#34D399" stroke-width="1.2" />
+      <text x="74" y="16" text-anchor="middle" fill="#34D399" font-size="11" font-weight="700" class="mono">✓ SHIELD PASSED</text>
+    </g>
+    <g id="calloutHitl" opacity="0" transform="translate(1018, 254)">
+      <rect x="0" y="0" width="168" height="24" rx="12" fill="#2E230B" stroke="#FBBF24" stroke-width="1.2" />
+      <text x="84" y="16" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700" class="mono">✓ HUMAN APPROVED</text>
+    </g>
+    <g id="calloutXml" opacity="0" transform="translate(486, 506)">
+      <rect x="0" y="0" width="148" height="24" rx="12" fill="#23193A" stroke="#A78BFA" stroke-width="1.2" />
+      <text x="74" y="16" text-anchor="middle" fill="#C4B5FD" font-size="11" font-weight="700" class="mono">XML → JSON SYNC</text>
+    </g>
+
+    <!-- Bottom Narration Bar -->
+    <g id="tickerGroup">
+      <rect x="48" y="592" width="1184" height="58" rx="14" fill="#151922" stroke="#252D40" stroke-width="1.2" />
+      <rect id="phaseBadgeBg" x="66" y="607" width="122" height="28" rx="8" fill="#172A4D" />
+      <text id="phaseBadgeText" x="127" y="625" text-anchor="middle" fill="#579BFF" font-size="11.5" font-weight="700" class="mono">DRAWING 1/4</text>
+      <text id="tickerTitle" x="206" y="625" fill="#F5F5F7" font-size="14.5" font-weight="600">Sketching 5-container Choreo Labs Integrator 5.1 stack...</text>
+      <text id="tickerMeta" x="1212" y="625" text-anchor="end" fill="#8E96A8" font-size="12" font-weight="500" class="mono">0.0s / 9.0s</text>
+
+      <!-- Progress bar track -->
+      <rect x="66" y="642" width="1148" height="3" rx="1.5" fill="#22293A" />
+      <rect id="progressFill" x="66" y="642" width="0" height="3" rx="1.5" fill="#3385FF" />
+    </g>
+  </svg>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const TOTAL_DURATION = 9.0;
+
+      const NODES = [
+        {
+          id: "n1", x: 48, y: 128, w: 224, h: 116, color: "#3385FF",
+          badge: ":9090", title: "Showcase Console", line1: "Adaptive Light & Dark UI", line2: "Live Animated Trace & Replay",
+          drawAt: 0.10
+        },
+        {
+          id: "n2", x: 340, y: 128, w: 232, h: 116, color: "#34D399",
+          badge: "SHIELD", title: "AI Gateway", line1: "Prompt Injection Shield (1 ms)", line2: "Real-Time PII Masking",
+          drawAt: 0.34
+        },
+        {
+          id: "n3", x: 640, y: 128, w: 264, h: 116, color: "#3385FF",
+          badge: "BI 5.1", title: "Integrator 5.1 Agents", line1: "4 Domain Agents + Policy RAG", line2: "Memory & Parallel Tool Calls",
+          drawAt: 0.58
+        },
+        {
+          id: "n4", x: 972, y: 128, w: 260, h: 116, color: "#FBBF24",
+          badge: "HITL", title: "Human Approval Gate", line1: "Durable Pause on Every Write", line2: "Supervisor Sign-Off Required",
+          drawAt: 0.82
+        },
+        {
+          id: "n5", x: 48, y: 376, w: 188, h: 116, color: "#A78BFA",
+          badge: "EDI/XML", title: "Legacy ERP XML", line1: "<PurchaseOrder> Feed", line2: "Zero-Code Legacy Bridge",
+          drawAt: 1.06
+        },
+        {
+          id: "n6", x: 288, y: 376, w: 210, h: 116, color: "#3385FF",
+          badge: ":9091", title: "MCP Tool Server", line1: "Streamable HTTP /mcp", line2: "8 Read-Only Enterprise Tools",
+          drawAt: 1.28
+        },
+        {
+          id: "n7", x: 554, y: 376, w: 224, h: 116, color: "#34D399",
+          badge: ":8290", title: "ESB Gateway", line1: "Apache Synapse · 17 Routes", line2: "REST Mediation & XML→JSON",
+          drawAt: 1.50
+        },
+        {
+          id: "n8", x: 834, y: 376, w: 188, h: 116, color: "#34D399",
+          badge: ":8080", title: "Core Enterprise API", line1: "Payments, ERP, Lending", line2: "Insurance & Audit Store",
+          drawAt: 1.72
+        },
+        {
+          id: "n9", x: 1074, y: 376, w: 158, h: 116, color: "#34D399",
+          badge: ":5439", title: "PostgreSQL 18", line1: "3,530+ Seeded Rows", line2: "Persistent Receipts",
+          drawAt: 1.92
+        }
+      ];
+
+      const EDGES = [
+        {
+          id: "e1", d: "M 272 186 L 336 186", color: "#3385FF", marker: "arrowBlue",
+          label: "Prompt", lx: 304, ly: 175, drawAt: 2.20
+        },
+        {
+          id: "e2", d: "M 572 186 L 636 186", color: "#34D399", marker: "arrowGreen",
+          label: "Sanitized", lx: 604, ly: 175, drawAt: 2.34
+        },
+        {
+          id: "e3", d: "M 904 186 L 968 186", color: "#FBBF24", marker: "arrowAmber", dash: "6 5",
+          label: "Pause", lx: 936, ly: 175, drawAt: 2.48
+        },
+        {
+          id: "e4", d: "M 692 244 L 692 292 Q 692 304 680 304 L 405 304 Q 393 304 393 316 L 393 372",
+          color: "#3385FF", marker: "arrowBlue",
+          label: "MCP JSON-RPC (8 Read Tools)", lx: 542, ly: 294, drawAt: 2.62
+        },
+        {
+          id: "e5", d: "M 498 434 L 550 434", color: "#3385FF", marker: "arrowBlue",
+          label: "REST", lx: 524, ly: 423, drawAt: 2.78
+        },
+        {
+          id: "e6", d: "M 1102 244 L 1102 316 Q 1102 328 1090 328 L 728 328 Q 716 328 716 340 L 716 372",
+          color: "#FBBF24", marker: "arrowAmber", dash: "6 5",
+          label: "Approved Write → ESB", lx: 910, ly: 319, drawAt: 2.92
+        },
+        {
+          id: "e7", d: "M 142 492 L 142 536 Q 142 548 154 548 L 654 548 Q 666 548 666 536 L 666 496",
+          color: "#A78BFA", marker: "arrowViolet",
+          label: "POST /esb/xml/purchase-order (XPath + PayloadFactory XML → JSON)", lx: 404, ly: 568, drawAt: 3.06
+        },
+        {
+          id: "e8", d: "M 778 434 L 830 434", color: "#34D399", marker: "arrowGreen",
+          label: "JSON", lx: 804, ly: 423, drawAt: 3.18
+        },
+        {
+          id: "e9", d: "M 1022 434 L 1070 434", color: "#34D399", marker: "arrowGreen",
+          label: "SQL", lx: 1046, ly: 423, drawAt: 3.30
+        }
+      ];
+
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      const nodesLayer = document.getElementById("nodesLayer");
+      const edgesLayer = document.getElementById("edgesLayer");
+      const nodeEls = {};
+      const edgeEls = {};
+
+      // Build Node SVG elements (perimeter stroke + fill + content)
+      NODES.forEach(n => {
+        const g = el("g", { id: n.id }, nodesLayer);
+        // Active glow ring
+        const glow = el("rect", {
+          x: n.x - 4, y: n.y - 4, width: n.w + 8, height: n.h + 8, rx: 19,
+          fill: "none", stroke: n.color, "stroke-width": 2.5, opacity: 0
+        }, g);
+        // Card fill
+        const fillRect = el("rect", {
+          x: n.x, y: n.y, width: n.w, height: n.h, rx: 16,
+          fill: "#151922", opacity: 0
+        }, g);
+        // Animated drawing border
+        const borderRect = el("rect", {
+          x: n.x, y: n.y, width: n.w, height: n.h, rx: 16,
+          fill: "none", stroke: n.color, "stroke-width": 1.8, opacity: 0.9
+        }, g);
+        const perim = 2 * (n.w + n.h);
+        borderRect.setAttribute("stroke-dasharray", String(perim));
+        borderRect.setAttribute("stroke-dashoffset", String(perim));
+
+        // Inner content group
+        const content = el("g", { opacity: 0 }, g);
+        // Top accent bar inside card
+        el("rect", {
+          x: n.x + 16, y: n.y + 16, width: 8, height: 8, rx: 4, fill: n.color
+        }, content);
+        // Port/Role badge pill
+        const badgeW = Math.max(54, n.badge.length * 7.6 + 16);
+        el("rect", {
+          x: n.x + n.w - badgeW - 14, y: n.y + 11, width: badgeW, height: 22, rx: 6,
+          fill: "#1E2433", stroke: "#2D364D", "stroke-width": 1
+        }, content);
+        const badgeTxt = el("text", {
+          x: n.x + n.w - badgeW / 2 - 14, y: n.y + 25.5,
+          "text-anchor": "middle", fill: n.color, "font-size": 10.5, "font-weight": 700, class: "mono"
+        }, content);
+        badgeTxt.textContent = n.badge;
+
+        // Title & two crisp subtitle lines
+        const tEl = el("text", {
+          x: n.x + 16, y: n.y + 56, fill: "#F5F5F7", "font-size": 15.5, "font-weight": 700, "letter-spacing": "-0.2"
+        }, content);
+        tEl.textContent = n.title;
+
+        const l1 = el("text", {
+          x: n.x + 16, y: n.y + 79, fill: "#B4BAC7", "font-size": 12, "font-weight": 500
+        }, content);
+        l1.textContent = n.line1;
+
+        const l2 = el("text", {
+          x: n.x + 16, y: n.y + 98, fill: "#7C859B", "font-size": 11.5, "font-weight": 500
+        }, content);
+        l2.textContent = n.line2;
+
+        nodeEls[n.id] = { data: n, g, glow, fillRect, borderRect, content, perim };
+      });
+
+      // Build Edge SVG elements
+      EDGES.forEach(e => {
+        const g = el("g", { id: e.id }, edgesLayer);
+        const path = el("path", {
+          d: e.d, fill: "none", stroke: e.color, "stroke-width": 2.2,
+          "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.88
+        }, g);
+        const len = path.getTotalLength();
+        path.setAttribute("stroke-dasharray", String(len));
+        path.setAttribute("stroke-dashoffset", String(len));
+
+        const lbl = el("text", {
+          x: e.lx, y: e.ly, "text-anchor": "middle",
+          fill: "#98A2B8", "font-size": 11, "font-weight": 600, class: "mono", opacity: 0
+        }, g);
+        lbl.textContent = e.label;
+
+        edgeEls[e.id] = { data: e, path, lbl, len };
+      });
+
+      function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+      function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+      function easeInOutQuad(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+
+      function placePacketAlongSegments(pktEl, segments, t) {
+        let active = false;
+        let activeNodeIds = [];
+        for (const seg of segments) {
+          if (t >= seg.t0 && t <= seg.t1) {
+            const p = easeInOutQuad(clamp01((t - seg.t0) / (seg.t1 - seg.t0)));
+            const edge = edgeEls[seg.edge];
+            const pt = edge.path.getPointAtLength(edge.len * p);
+            pktEl.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+            pktEl.setAttribute("opacity", "1");
+            active = true;
+            activeNodeIds = seg.glowNodes || [];
+            break;
+          }
+        }
+        if (!active) pktEl.setAttribute("opacity", "0");
+        return activeNodeIds;
+      }
+
+      const READ_SEGMENTS = [
+        { edge: "e1", t0: 3.55, t1: 3.92, glowNodes: ["n1", "n2"] },
+        { edge: "e2", t0: 4.10, t1: 4.42, glowNodes: ["n2", "n3"] },
+        { edge: "e4", t0: 4.48, t1: 4.96, glowNodes: ["n3", "n6"] },
+        { edge: "e5", t0: 4.98, t1: 5.24, glowNodes: ["n6", "n7"] },
+        { edge: "e8", t0: 5.26, t1: 5.50, glowNodes: ["n7", "n8"] },
+        { edge: "e9", t0: 5.52, t1: 5.78, glowNodes: ["n8", "n9"] }
+      ];
+
+      const WRITE_SEGMENTS = [
+        { edge: "e3", t0: 5.88, t1: 6.24, glowNodes: ["n3", "n4"] },
+        // Pause on HITL Approval Gate 6.24..6.64 (Human Approved!)
+        { edge: "e6", t0: 6.66, t1: 7.22, glowNodes: ["n4", "n7"] },
+        { edge: "e8", t0: 7.24, t1: 7.48, glowNodes: ["n7", "n8"] },
+        { edge: "e9", t0: 7.50, t1: 7.78, glowNodes: ["n8", "n9"] }
+      ];
+
+      const XML_SEGMENTS = [
+        { edge: "e7", t0: 6.05, t1: 7.15, glowNodes: ["n5", "n7"] }
+      ];
+
+      function seekTo(rawT) {
+        const t = ((rawT % TOTAL_DURATION) + TOTAL_DURATION) % TOTAL_DURATION;
+
+        // 1. Background grid + header fade in quickly
+        const introP = easeOutCubic(clamp01(t / 0.35));
+        document.getElementById("gridLayer").setAttribute("opacity", (introP * 0.9).toFixed(3));
+        document.getElementById("headerGroup").setAttribute("opacity", introP.toFixed(3));
+        document.getElementById("laneLabels").setAttribute("opacity", easeOutCubic(clamp01((t - 0.15) / 0.4)).toFixed(3));
+
+        // 2. Node perimeter stroke-draw + fill/text reveal
+        const activeGlows = new Set();
+        Object.values(nodeEls).forEach(obj => {
+          const n = obj.data;
+          const strokeP = easeOutCubic(clamp01((t - n.drawAt) / 0.48));
+          const contentP = easeOutCubic(clamp01((t - (n.drawAt + 0.16)) / 0.34));
+          obj.borderRect.setAttribute("stroke-dashoffset", (obj.perim * (1 - strokeP)).toFixed(1));
+          obj.borderRect.setAttribute("stroke-opacity", strokeP > 0.01 ? (t > 2.4 ? "0.45" : "0.95") : "0");
+          obj.fillRect.setAttribute("opacity", contentP.toFixed(3));
+          obj.content.setAttribute("opacity", contentP.toFixed(3));
+          obj.glow.setAttribute("opacity", "0");
+        });
+
+        // 3. Connectors draw in
+        Object.values(edgeEls).forEach(obj => {
+          const e = obj.data;
+          const p = easeOutCubic(clamp01((t - e.drawAt) / 0.38));
+          if (p <= 0.005) {
+            obj.path.setAttribute("stroke-dashoffset", obj.len.toFixed(1));
+            obj.path.removeAttribute("marker-end");
+            obj.lbl.setAttribute("opacity", "0");
+          } else if (p < 0.995) {
+            obj.path.setAttribute("stroke-dasharray", String(obj.len));
+            obj.path.setAttribute("stroke-dashoffset", (obj.len * (1 - p)).toFixed(1));
+            obj.path.removeAttribute("marker-end");
+            obj.lbl.setAttribute("opacity", clamp01((p - 0.3) / 0.7).toFixed(3));
+          } else {
+            if (e.dash) {
+              obj.path.setAttribute("stroke-dasharray", e.dash);
+            } else {
+              obj.path.removeAttribute("stroke-dasharray");
+            }
+            obj.path.setAttribute("stroke-dashoffset", "0");
+            obj.path.setAttribute("marker-end", `url(#${e.marker})`);
+            obj.lbl.setAttribute("opacity", "1");
+          }
+        });
+
+        // 4. Packets & Node Highlights
+        const g1 = placePacketAlongSegments(document.getElementById("pktRead"), READ_SEGMENTS, t);
+        const g2 = placePacketAlongSegments(document.getElementById("pktWrite"), WRITE_SEGMENTS, t);
+        const g3 = placePacketAlongSegments(document.getElementById("pktXml"), XML_SEGMENTS, t);
+        [...g1, ...g2, ...g3].forEach(id => activeGlows.add(id));
+
+        // Callout Badges
+        const passOn = t >= 3.92 && t <= 5.75;
+        const hitlOn = t >= 6.22 && t <= 8.85;
+        const xmlOn = t >= 7.00 && t <= 8.85;
+
+        document.getElementById("calloutPass").setAttribute("opacity", passOn ? "1" : "0");
+        document.getElementById("calloutHitl").setAttribute("opacity", hitlOn ? "1" : "0");
+        document.getElementById("calloutXml").setAttribute("opacity", xmlOn ? "1" : "0");
+
+        if (t >= 3.92 && t <= 4.12) activeGlows.add("n2");
+        if (t >= 6.24 && t <= 6.66) activeGlows.add("n4");
+        if (t >= 7.78 && t <= 8.35) activeGlows.add("n9");
+
+        activeGlows.forEach(id => {
+          if (nodeEls[id]) {
+            nodeEls[id].glow.setAttribute("opacity", "0.95");
+            nodeEls[id].borderRect.setAttribute("stroke-opacity", "1");
+          }
+        });
+
+        // 5. Bottom Narration Ticker & Progress Bar
+        const badgeBg = document.getElementById("phaseBadgeBg");
+        const badgeTxt = document.getElementById("phaseBadgeText");
+        const titleEl = document.getElementById("tickerTitle");
+        const progFill = document.getElementById("progressFill");
+
+        if (t < 2.2) {
+          badgeBg.setAttribute("fill", "#172A4D");
+          badgeTxt.setAttribute("fill", "#579BFF");
+          badgeTxt.textContent = "BLUEPRINT 1/4";
+          titleEl.textContent = "Drawing 5-service Choreo Labs Integrator 5.1 stack (4 Agents · 8 MCP Tools · 17 ESB Routes)";
+          progFill.setAttribute("fill", "#3385FF");
+        } else if (t < 3.55) {
+          badgeBg.setAttribute("fill", "#103227");
+          badgeTxt.setAttribute("fill", "#34D399");
+          badgeTxt.textContent = "WIRING 2/4";
+          titleEl.textContent = "Connecting AI Gateway Guardrails, MCP Tool Bus, Apache Synapse ESB, and PostgreSQL 18";
+          progFill.setAttribute("fill", "#34D399");
+        } else if (t < 5.85) {
+          badgeBg.setAttribute("fill", "#172A4D");
+          badgeTxt.setAttribute("fill", "#579BFF");
+          badgeTxt.textContent = "READ FLOW 3/4";
+          titleEl.textContent = "Prompt cleared by AI Gateway -> Integrator 5.1 Agent -> MCP (:9091) -> ESB (:8290) -> PostgreSQL";
+          progFill.setAttribute("fill", "#3385FF");
+        } else if (t < 7.85) {
+          badgeBg.setAttribute("fill", "#33250B");
+          badgeTxt.setAttribute("fill", "#FBBF24");
+          badgeTxt.textContent = "GOVERNED 4/4";
+          titleEl.textContent = "HITL Supervisor Approval + Legacy XML→JSON bridge mediated via ESB into PostgreSQL receipts";
+          progFill.setAttribute("fill", "#FBBF24");
+        } else {
+          badgeBg.setAttribute("fill", "#103227");
+          badgeTxt.setAttribute("fill", "#34D399");
+          badgeTxt.textContent = "LIVE READY";
+          titleEl.textContent = "End-to-End Architecture Active · 3,530+ Seeded Records · Zero Unsupervised AI Writes";
+          progFill.setAttribute("fill", "#34D399");
+        }
+
+        document.getElementById("tickerMeta").textContent = `${t.toFixed(1)}s / ${TOTAL_DURATION.toFixed(1)}s`;
+        progFill.setAttribute("width", (1148 * (t / TOTAL_DURATION)).toFixed(1));
+      }
+
+      // Expose deterministic frame controller for GIF capture
+      window.seekTo = seekTo;
+      window.TOTAL_DURATION = TOTAL_DURATION;
+
+      // Auto-play smoothly when opened directly in a browser unless ?capture=1
+      const isCapture = new URLSearchParams(window.location.search).get("capture") === "1";
+      seekTo(0);
+      if (!isCapture) {
+        const start = performance.now();
+        function loop(now) {
+          seekTo((now - start) / 1000);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+    })();
+  </script>
+</body>
+</html>
