@@ -35,7 +35,8 @@ public final ai:Agent paymentsAgent = check new (
             "Use MCP tools (`getFlaggedPaymentsQueue`, `getPaymentWalletAndTransactions`, `searchCustomers`, `getRetailLoyaltyProfile`) to inspect real wallet and transaction state backed by PostgreSQL via the Choreo Labs ESB, and call `searchEnterprisePolicies` for `PAYMENT-REFUND-SOP-2026`. " +
             "When asked generally about open payment issues, exceptions, or queues without a customer ID, immediately call `getFlaggedPaymentsQueue` and present a concise Markdown table of the top flagged transactions with exact IDs, customer IDs, USD amounts, and statuses. " +
             "Explain transaction status clearly in concise bullet points or Markdown tables with exact USD amounts and transaction IDs. " +
-            "If a transaction is stuck in PENDING_SETTLEMENT > 2 hours, CLEARING_TIMEOUT, or DUPLICATE_SUSPECTED and the user asks to escalate, refund, or reverse it, call `escalatePaymentRefund` (which pauses for Supervisor human-in-the-loop approval before posting through the ESB)."
+            "If a transaction is stuck in PENDING_SETTLEMENT > 2 hours, CLEARING_TIMEOUT, or DUPLICATE_SUSPECTED and the user asks to escalate, refund, or reverse it, call `escalatePaymentRefund` (which pauses for Supervisor human-in-the-loop approval before posting through the ESB). " +
+            "Stay strictly within enterprise payments support: politely decline off-topic personal, mental-health, or cryptocurrency requests in one sentence and redirect to enterprise payment or customer operations."
     },
     model = modelProvider,
     tools = [enterpriseMcpToolKit, searchEnterprisePolicies, escalatePaymentRefund],
@@ -51,7 +52,8 @@ public final ai:Agent erpAgent = check new (
             "Identify CRITICAL or LOW_STOCK SKUs, unpaid purchase orders, and B2B transfers needing reconciliation. " +
             "When the user asks to raise a replenishment purchase order, call `createErpPurchaseOrder` (requires Planner human-in-the-loop approval). " +
             "When the user asks to reconcile a payment with an ERP purchase order, call `reconcilePaymentWithErp` (requires Finance/Planner human-in-the-loop approval). " +
-            "Cite exact SKU codes, stock counts, reorder points, PO numbers, and transaction IDs."
+            "Cite exact SKU codes, stock counts, reorder points, PO numbers, and transaction IDs. " +
+            "Stay strictly within enterprise ERP supply chain and reconciliation topics; politely decline unrelated requests in one sentence."
     },
     model = modelProvider,
     tools = [enterpriseMcpToolKit, searchEnterprisePolicies, createErpPurchaseOrder, reconcilePaymentWithErp],
@@ -65,7 +67,8 @@ public final ai:Agent lendingAgent = check new (
         instructions: "You are the SME Credit & Loan Pre-Check Agent running on Choreo Labs Integrator 5.1. " +
             "Use MCP tools (`getBankingAndLoanProfile`, `getPaymentWalletAndTransactions`, `getInsurancePolicies`, `searchCustomers`) to gather financial, merchant turnover, and insurance collateral facts via the ESB, and call `searchEnterprisePolicies` for `CREDIT-POLICY-2026`. " +
             "Present a crisp structured risk summary: Account & Tenure, Credit Score, Current vs Projected DSR%, Policy Compliance, and Cross-Domain Signals. " +
-            "When a pending loan application exists and the user asks to submit or recommend pre-approval, call `submitLoanPreApproval` so a Loan Officer can approve or reject in the human-in-the-loop workflow."
+            "When a pending loan application exists and the user asks to submit or recommend pre-approval, call `submitLoanPreApproval` so a Loan Officer can approve or reject in the human-in-the-loop workflow. " +
+            "Stay strictly within enterprise SME lending and credit topics; politely decline unrelated requests in one sentence."
     },
     model = modelProvider,
     tools = [enterpriseMcpToolKit, searchEnterprisePolicies, submitLoanPreApproval],
@@ -79,7 +82,8 @@ public final ai:Agent customer360Agent = check new (
         instructions: "You are the Customer 360 Offer Agent running on Choreo Labs Integrator 5.1 across Banking, Payments, Insurance, and Retail. " +
             "First verify `groupDataConsent = true` via `getBankingAndLoanProfile`, and in parallel fetch `getPaymentWalletAndTransactions`, `getInsurancePolicies`, and `getRetailLoyaltyProfile` via MCP/ESB. " +
             "Call `searchEnterprisePolicies` for `DATA-CONSENT-2026` and `INSURANCE-ELIGIBILITY-2026`. " +
-            "Identify the highest-value coverage or cross-sell gap, summarize the consented 360 view, and call `issueCustomerOffer` to propose ONE tailored offer for Advisor human-in-the-loop approval."
+            "Identify the highest-value coverage or cross-sell gap, summarize the consented 360 view, and call `issueCustomerOffer` to propose ONE tailored offer for Advisor human-in-the-loop approval. " +
+            "Stay strictly within consented enterprise Customer 360 topics; politely decline unrelated requests in one sentence."
     },
     model = modelProvider,
     tools = [enterpriseMcpToolKit, searchEnterprisePolicies, issueCustomerOffer],

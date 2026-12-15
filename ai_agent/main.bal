@@ -4,6 +4,7 @@ import ballerina/io;
 import ballerina/log;
 import ballerina/time;
 import ballerina/url;
+import ballerina/uuid;
 
 listener http:Listener apiListener = new (9090, timeout = 120);
 
@@ -103,6 +104,30 @@ isolated function buildApprovalResponse(string agentId, string sessionId, ai:App
         guardrails: guardrails,
         latencyMs: latencyMs
     };
+}
+
+isolated function isModelConnectionOrPolicyError(ai:Trace|ai:Error outcome) returns boolean {
+    if outcome is ai:ApprovalRequiredError {
+        return false;
+    }
+    string errMsg = "";
+    if outcome is ai:Error {
+        errMsg = outcome.message().toLowerAscii();
+    } else {
+        ai:ChatAssistantMessage|ai:Error outMsg = outcome.output;
+        if outMsg is ai:ApprovalRequiredError {
+            return false;
+        }
+        if outMsg is ai:Error {
+            errMsg = outMsg.message().toLowerAscii();
+        } else {
+            return false;
+        }
+    }
+    return errMsg.includes("connecting to the model")
+        || errMsg.includes("cyber_policy")
+        || errMsg.includes("content_filter")
+        || errMsg.includes("bad request");
 }
 
 isolated function handleAgentOutcome(string agentId, string sessionId, ai:Trace|ai:Error outcome, GuardrailReport? guardrails, int startMs) returns ChatApiResponse {
@@ -287,8 +312,40 @@ service / on apiListener {
             };
         }
 
-        ai:Trace|ai:Error outcome = selected.run(gr.sanitizedPrompt, sessionId = req.sessionId);
-        return handleAgentOutcome(req.agentId, req.sessionId, outcome, gr, startMs);
+        string activeSessionId = req.sessionId;
+        ai:Trace|ai:Error outcome = selected.run(gr.sanitizedPrompt, sessionId = activeSessionId);
+
+        if isModelConnectionOrPolicyError(outcome) {
+            string freshSessionId = req.agentId.substring(0, 3) + "-" + uuid:createRandomUuid().substring(0, 6);
+            log:printWarn("Model policy/connection error detected; retrying on clean session", oldSession = activeSessionId, newSession = freshSessionId);
+            recordAuditEvent(req.agentId, freshSessionId, "SESSION_AUTO_RECOVERED", string `Rotated session from ${activeSessionId} after upstream model safety/policy filter`);
+            ai:Trace|ai:Error retryOutcome = selected.run(gr.sanitizedPrompt, sessionId = freshSessionId);
+            if isModelConnectionOrPolicyError(retryOutcome) {
+                int latencyMs = nowMs() - startMs;
+                if latencyMs < 1 {
+                    latencyMs = 1;
+                }
+                recordAuditEvent(req.agentId, freshSessionId, "UPSTREAM_POLICY_BLOCK", "Upstream LLM safety/cybersecurity filter rejected prompt; clean session preserved");
+                return {
+                    status: "BLOCKED",
+                    agentId: req.agentId,
+                    sessionId: freshSessionId,
+                    reply: "Blocked by upstream model safety policy (cybersecurity or content filter). Your session has been automatically reset — please continue with an enterprise Payments, ERP, Lending, or Customer 360 request.",
+                    traceSteps: [
+                        {
+                            stepType: "AI_GATEWAY_BLOCK",
+                            name: "Upstream Model Safety Filter",
+                            detail: "Upstream Azure Foundry safety policy rejected the prompt. Session rotated cleanly so subsequent messages continue normally."
+                        }
+                    ],
+                    guardrails: gr,
+                    latencyMs: latencyMs
+                };
+            }
+            return handleAgentOutcome(req.agentId, freshSessionId, retryOutcome, gr, startMs);
+        }
+
+        return handleAgentOutcome(req.agentId, activeSessionId, outcome, gr, startMs);
     }
 
     resource function post api/decision(@http:Payload DecisionApiRequest req) returns ChatApiResponse|http:BadRequest {

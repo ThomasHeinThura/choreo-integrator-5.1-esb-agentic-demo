@@ -1067,6 +1067,13 @@ async function decideHitl(approvalId, outcome) {
 }
 
 function handleAgentResponse(data, targetAgent = state.agent) {
+  if (data.sessionId && data.sessionId !== state.sessions[targetAgent]) {
+    state.sessions[targetAgent] = data.sessionId;
+    if (targetAgent === state.agent) {
+      const sEl = document.getElementById("agent-session");
+      if (sEl) sEl.textContent = "session: " + data.sessionId;
+    }
+  }
   state.lastTraces[targetAgent] = data;
   if (targetAgent === state.agent) {
     renderTrace(data);
