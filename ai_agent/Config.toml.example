@@ -1,0 +1,8 @@
+modelServiceUrl = "https://your-resource.services.ai.azure.com/openai/v1"
+modelApiKey = "<populated-by-sync-env>"
+modelDeploymentId = "gpt-6-luna"
+mcpServerUrl = "http://localhost:9091/mcp"
+esbBaseUrl = "http://localhost:8290/esb/v1"
+esbXmlUrl = "http://localhost:8290/esb/xml"
+backendBaseUrl = "http://localhost:8080"
+webDir = "../web"

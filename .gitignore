@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+**/Config.toml
+**/target/
+.logs/
+.pids/
+__pycache__/
+*.pyc
+.DS_Store
+PRESENTER-GUIDE.md
+*.local.md

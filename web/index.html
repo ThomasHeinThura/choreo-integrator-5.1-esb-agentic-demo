@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choreo Labs · Integrator 5.1 — Enterprise ESB &amp; Agentic AI Showcase</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Sticky Translucent Navigation -->
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <a href="#showcase" class="brand-group" id="brand-home" aria-label="Choreo Labs Integrator 5.1 Home">
+        <img src="/assets/choreo-labs-navy.svg" alt="Choreo Labs" class="brand-logo logo-light" />
+        <img src="/assets/choreo-labs-white.svg" alt="Choreo Labs" class="brand-logo logo-dark" />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-edition">Integrator 5.1</span>
+      </a>
+
+      <nav class="nav-segments" role="tablist" aria-label="Workspace Sections">
+        <button type="button" class="nav-seg-btn active" data-view="showcase" role="tab" aria-selected="true">Showcase</button>
+        <button type="button" class="nav-seg-btn" data-view="agents" role="tab" aria-selected="false">AI Agents</button>
+        <button type="button" class="nav-seg-btn" data-view="esb" role="tab" aria-selected="false">ESB &amp; MCP</button>
+        <button type="button" class="nav-seg-btn" data-view="database" role="tab" aria-selected="false">Database</button>
+        <button type="button" class="nav-seg-btn" data-view="governance" role="tab" aria-selected="false">Governance</button>
+      </nav>
+
+      <div class="nav-controls">
+        <label class="switch-control" title="Toggle AI Gateway Prompt Injection and PII Guardrails">
+          <input type="checkbox" id="guardrails-toggle" checked />
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Guardrails</span>
+        </label>
+        <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Switch color theme" title="Toggle Light / Dark Theme">
+          <svg id="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-moon" viewBox="0 0 24 24" aria-hidden="true" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- ================================================================
+         VIEW 1: GUIDED LIVE SHOWCASE (Default Entry Point)
+         ================================================================ -->
+    <section id="view-showcase" class="view-panel active" role="tabpanel" aria-label="Live Interactive Showcase">
+      <div class="page-header">
+        <h1>Enterprise Integration &amp; Agentic AI Showcase</h1>
+        <p>Five guided live demonstrations running Choreo Labs Integrator 5.1 AI agents, an Apache Synapse ESB, 8 Streamable HTTP MCP tools, and 3,530+ seeded PostgreSQL records. Pick any showcase below to demonstrate it live.</p>
+      </div>
+
+      <!-- Compact Live System Status Ribbon -->
+      <div class="health-ribbon" aria-label="Live System Telemetry">
+        <div class="health-items">
+          <div class="health-item"><span class="status-dot" id="dot-llm"></span><span>Model: <strong id="status-llm">Connecting...</strong></span></div>
+          <div class="health-item"><span class="status-dot" id="dot-esb"></span><span>ESB Gateway: <strong id="status-esb">Checking...</strong></span></div>
+          <div class="health-item"><span class="status-dot" id="dot-mcp"></span><span>MCP Server: <strong id="status-mcp">Checking...</strong></span></div>
+          <div class="health-item"><span class="status-dot" id="dot-db"></span><span>PostgreSQL: <strong id="status-db">Loading...</strong></span></div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btn-refresh-status">Refresh Health</button>
+      </div>
+
+      <!-- 5 Guided Showcase Cards -->
+      <div class="showcase-grid" id="showcase-grid">
+        <!-- Populated cleanly from app.js -->
+      </div>
+
+      <!-- End-to-End Architecture Path -->
+      <div class="surface-block">
+        <h2 class="section-heading">How Every Request Travels Through the Stack</h2>
+        <p class="section-sub">Select any tier to jump straight into its live console or test harness.</p>
+        <div class="arch-flow">
+          <button type="button" class="arch-step" data-jump="showcase">
+            <span class="arch-step-port">STEP 1 · :9090</span>
+            <span class="arch-step-name">Showcase UI</span>
+            <span class="arch-step-desc">Adaptive light/dark web app</span>
+          </button>
+          <button type="button" class="arch-step" data-jump="agents">
+            <span class="arch-step-port">STEP 2 · GUARD</span>
+            <span class="arch-step-name">AI Gateway</span>
+            <span class="arch-step-desc">Prompt shield &amp; PII redaction</span>
+          </button>
+          <button type="button" class="arch-step" data-jump="agents">
+            <span class="arch-step-port">STEP 3 · BI 5.1</span>
+            <span class="arch-step-name">Durable Agents</span>
+            <span class="arch-step-desc">4 agents + RAG + HITL gates</span>
+          </button>
+          <button type="button" class="arch-step" data-jump="esb">
+            <span class="arch-step-port">STEP 4 · :9091</span>
+            <span class="arch-step-name">MCP Server</span>
+            <span class="arch-step-desc">8 read-only enterprise tools</span>
+          </button>
+          <button type="button" class="arch-step" data-jump="esb">
+            <span class="arch-step-port">STEP 5 · :8290</span>
+            <span class="arch-step-name">ESB Mediation</span>
+            <span class="arch-step-desc">REST routing &amp; XML-to-JSON</span>
+          </button>
+          <button type="button" class="arch-step" data-jump="database">
+            <span class="arch-step-port">STEP 6 · :8080</span>
+            <span class="arch-step-name">Core APIs</span>
+            <span class="arch-step-desc">Payments, ERP, Lending, Policy</span>
+          </button>
+          <button type="button" class="arch-step" data-jump="database">
+            <span class="arch-step-port">STEP 7 · :5439</span>
+            <span class="arch-step-name">PostgreSQL</span>
+            <span class="arch-step-desc">3,530+ seeded live records</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 2: AI AGENTS & HITL WORKSPACE
+         ================================================================ -->
+    <section id="view-agents" class="view-panel" role="tabpanel" aria-label="AI Agents Workspace">
+      <div class="page-header" style="margin-bottom: var(--s-6);">
+        <h1>AI Agents &amp; Human-in-the-Loop Controls</h1>
+        <p>Inspect live multi-system tool calls through MCP and the ESB. Every state-changing write pauses automatically for human approval before committing to PostgreSQL.</p>
+      </div>
+
+      <!-- Contextual Showcase Guide Banner (shown when launched from Showcase) -->
+      <div class="guide-banner" id="guide-banner" style="display:none;" role="status">
+        <div>
+          <strong id="guide-title">Active Showcase</strong>
+          <span id="guide-body"></span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btn-dismiss-guide">Dismiss</button>
+      </div>
+
+      <div class="agent-selector" id="agent-selector" role="tablist" aria-label="Domain Agents">
+        <button type="button" class="agent-pill active" data-agent="payments" role="tab" aria-selected="true">Payments Recovery</button>
+        <button type="button" class="agent-pill" data-agent="erp" role="tab" aria-selected="false">ERP Supply Chain</button>
+        <button type="button" class="agent-pill" data-agent="lending" role="tab" aria-selected="false">SME Lending</button>
+        <button type="button" class="agent-pill" data-agent="customer360" role="tab" aria-selected="false">Customer 360</button>
+      </div>
+
+      <div class="agents-split">
+        <div class="surface-block">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+            <div>
+              <h2 class="section-heading" id="agent-title" style="margin-bottom:2px;">Payments Support &amp; Recovery Agent</h2>
+              <span class="mono" style="font-size:12px;color:var(--ink-muted);" id="agent-session">session: —</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-compact" id="btn-new-session">New Session</button>
+          </div>
+
+          <div class="prompt-chips" id="prompt-chips"></div>
+
+          <div class="chat-stream" id="chat-stream" aria-live="polite"></div>
+
+          <div class="composer">
+            <label for="chat-input" class="sr-only">Message for enterprise AI agent</label>
+            <input type="text" class="input" id="chat-input" placeholder="Ask about CUST-1001, low-stock SKUs, loan pre-checks, or test a guardrail..." />
+            <button type="button" class="btn btn-primary" id="btn-send-chat">Send</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px;">
+          <div class="surface-block">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+              <div>
+                <h3 style="margin:0;font-size:var(--text-headline);font-weight:600;">Live Request Flow</h3>
+                <div style="font-size:var(--text-caption);color:var(--ink-muted);" id="flow-live-caption">Click any prompt or showcase to watch data travel live</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-neutral mono" id="trace-latency">Idle</span>
+                <button type="button" class="btn btn-secondary btn-compact" id="btn-replay-flow" title="Replay the last request animation" style="min-height:36px;padding:0 12px;">Replay</button>
+              </div>
+            </div>
+
+            <div class="flow-viz" id="flow-viz" role="list" aria-label="Animated Request Execution Flow">
+              <button type="button" class="flow-node" id="fn-chan" data-hop="0" role="listitem">
+                <div class="flow-rail"><span class="flow-dot">1</span><span class="flow-line"></span></div>
+                <div class="flow-body">
+                  <div class="flow-top"><strong>Showcase Console</strong><span class="mono flow-port">:9090</span></div>
+                  <div class="flow-desc" id="fd-chan">Waiting for user prompt or human sign-off</div>
+                </div>
+              </button>
+              <button type="button" class="flow-node" id="fn-gw" data-hop="1" role="listitem">
+                <div class="flow-rail"><span class="flow-dot">2</span><span class="flow-line"></span></div>
+                <div class="flow-body">
+                  <div class="flow-top"><strong>AI Gateway Guardrails</strong><span class="mono flow-port">SHIELD</span></div>
+                  <div class="flow-desc" id="fd-gw">Prompt injection shield &amp; PII redaction</div>
+                </div>
+              </button>
+              <button type="button" class="flow-node" id="fn-agent" data-hop="2" role="listitem">
+                <div class="flow-rail"><span class="flow-dot">3</span><span class="flow-line"></span></div>
+                <div class="flow-body">
+                  <div class="flow-top"><strong>Integrator 5.1 Agent</strong><span class="mono flow-port">BI 5.1</span></div>
+                  <div class="flow-desc" id="fd-agent">Reasoning, session memory &amp; SOP RAG</div>
+                </div>
+              </button>
+              <button type="button" class="flow-node" id="fn-mcp" data-hop="3" role="listitem">
+                <div class="flow-rail"><span class="flow-dot">4</span><span class="flow-line"></span></div>
+                <div class="flow-body">
+                  <div class="flow-top"><strong>MCP Tool Server</strong><span class="mono flow-port">:9091</span></div>
+                  <div class="flow-desc" id="fd-mcp">Streamable HTTP read-only enterprise tools</div>
+                </div>
+              </button>
+              <button type="button" class="flow-node" id="fn-esb" data-hop="4" role="listitem">
+                <div class="flow-rail"><span class="flow-dot">5</span><span class="flow-line"></span></div>
+                <div class="flow-body">
+                  <div class="flow-top"><strong>ESB Mediation Gateway</strong><span class="mono flow-port">:8290</span></div>
+                  <div class="flow-desc" id="fd-esb">Synapse REST routing &amp; XML-to-JSON bridge</div>
+                </div>
+              </button>
+              <button type="button" class="flow-node" id="fn-hitl" data-hop="5" role="listitem">
+                <div class="flow-rail"><span class="flow-dot">6</span></div>
+                <div class="flow-body">
+                  <div class="flow-top"><strong>HITL Gate &amp; PostgreSQL</strong><span class="mono flow-port">:5439</span></div>
+                  <div class="flow-desc" id="fd-hitl">Human approval before any database write</div>
+                </div>
+              </button>
+            </div>
+
+            <div class="trace-list" id="trace-list">
+              <div class="trace-item" style="color:var(--ink-muted);">Send a prompt or launch a showcase to observe live AI Gateway checks, MCP tool calls, and ESB writes.</div>
+            </div>
+          </div>
+
+          <div class="surface-block">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+              <h3 style="margin:0;font-size:var(--text-headline);font-weight:600;">Committed Receipts</h3>
+              <button type="button" class="btn btn-ghost" id="btn-open-gov">Full Audit</button>
+            </div>
+            <div class="trace-list" id="mini-receipts" style="max-height:200px;">
+              <div class="trace-item" style="color:var(--ink-muted);">No writes committed yet. Approved HITL actions appear here immediately.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 3: ESB MEDIATION & MCP TOOL BUS
+         ================================================================ -->
+    <section id="view-esb" class="view-panel" role="tabpanel" aria-label="ESB Mediation and MCP Tools">
+      <div class="page-header" style="margin-bottom: var(--s-6);">
+        <h1>ESB Mediation &amp; MCP Tool Bus</h1>
+        <p>Test real Apache Synapse XML-to-JSON transformation, cross-system Payment-to-ERP reconciliation, and direct JSON-RPC calls against all 8 Streamable HTTP MCP tools.</p>
+      </div>
+
+      <div class="two-col">
+        <!-- XML to JSON Bridge -->
+        <div class="surface-block">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+            <h2 class="section-heading" style="margin:0;">Legacy ERP XML-to-JSON Bridge</h2>
+            <span class="badge badge-accent">POST /esb/xml/purchase-order</span>
+          </div>
+          <p class="section-sub">Submit raw legacy XML. The ESB extracts fields with XPath, transforms to JSON via Synapse PayloadFactory, and creates a real PostgreSQL order.</p>
+
+          <div class="prompt-chips">
+            <button type="button" class="prompt-chip" id="btn-xml-flour">Preset: Bakery Flour (40 Bags)</button>
+            <button type="button" class="prompt-chip" id="btn-xml-coffee">Preset: Espresso Roast (25 Boxes)</button>
+          </div>
+
+          <label for="xml-input" class="sr-only">Legacy ERP XML Payload</label>
+          <textarea id="xml-input" class="textarea mono" style="min-height:168px;">&lt;PurchaseOrder&gt;
+  &lt;customerId&gt;CUST-1001&lt;/customerId&gt;
+  &lt;supplier&gt;Horizon Grain Supply&lt;/supplier&gt;
+  &lt;store&gt;Central Hub #14&lt;/store&gt;
+  &lt;sku&gt;SKU-FLR-25&lt;/sku&gt;
+  &lt;quantity&gt;40&lt;/quantity&gt;
+  &lt;requestedBy&gt;Legacy-ERP-EDI&lt;/requestedBy&gt;
+&lt;/PurchaseOrder&gt;</textarea>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:var(--s-4);">
+            <button type="button" class="btn btn-primary" id="btn-send-xml">Transform &amp; Post via ESB</button>
+          </div>
+          <pre class="code-view" id="xml-output">// Transformed JSON response &amp; ESB headers will appear here</pre>
+        </div>
+
+        <!-- Payment <-> ERP Reconciliation + MCP Tester -->
+        <div style="display:flex;flex-direction:column;gap:var(--s-6);">
+          <div class="surface-block">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+              <h2 class="section-heading" style="margin:0;">Payment &lt;-&gt; ERP Reconciliation</h2>
+              <span class="badge badge-ok">POST /esb/v1/erp/reconcile</span>
+            </div>
+            <p class="section-sub">Match a payment ledger transfer against an unpaid purchase order through the ESB to unlock dispatch.</p>
+
+            <div class="field-grid">
+              <div class="field"><label for="rec-cid">Customer ID</label><input type="text" class="input mono" id="rec-cid" value="CUST-1001" /></div>
+              <div class="field"><label for="rec-tx">Transaction ID</label><input type="text" class="input mono" id="rec-tx" value="TX-88412" /></div>
+              <div class="field"><label for="rec-po">Purchase Order</label><input type="text" class="input mono" id="rec-po" value="PO-2026-1001" /></div>
+              <div class="field"><label for="rec-note">Note</label><input type="text" class="input" id="rec-note" value="Cleared B2B wire matched with PO" /></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" id="btn-run-reconcile">Reconcile via ESB</button>
+            </div>
+            <pre class="code-view" id="rec-output">// ESB reconciliation receipt will appear here</pre>
+          </div>
+
+          <div class="surface-block">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+              <h2 class="section-heading" style="margin:0;">Direct MCP Tool Explorer</h2>
+              <span class="badge badge-neutral mono">:9091/mcp</span>
+            </div>
+            <p class="section-sub" id="mcp-tool-desc">Invoke any registered Ballerina Streamable HTTP @mcp:Tool directly.</p>
+            <div class="field-grid">
+              <div class="field">
+                <label for="mcp-tool-select">Tool Name</label>
+                <select class="select mono" id="mcp-tool-select"></select>
+              </div>
+              <div class="field">
+                <label for="mcp-args-input">JSON Arguments</label>
+                <input type="text" class="input mono" id="mcp-args-input" value='{"customerId":"CUST-1001"}' />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" id="btn-run-mcp">Invoke MCP Tool</button>
+            </div>
+            <pre class="code-view" id="mcp-output" style="max-height:220px;">// Live MCP JSON-RPC response will appear here</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progressive Disclosure: Full ESB Route Catalog -->
+      <details class="disclosure" id="esb-routes-disclosure">
+        <summary>
+          <span>Registered ESB Mediation Routes (17 Endpoints)</span>
+          <span class="badge badge-ok" id="esb-route-status">Checking ESB...</span>
+        </summary>
+        <div class="table-scroll" style="margin-top:var(--s-4);">
+          <table class="data-table">
+            <thead>
+              <tr><th>Method</th><th>ESB Path</th><th>Mediation Pattern</th><th>Downstream Target</th></tr>
+            </thead>
+            <tbody id="esb-routes-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================
+         VIEW 4: LIVE DATABASE EXPLORER (3,530+ SEEDED RECORDS)
+         ================================================================ -->
+    <section id="view-database" class="view-panel" role="tabpanel" aria-label="Live Enterprise Database">
+      <div class="page-header" style="margin-bottom: var(--s-6);">
+        <h1>Live Enterprise Database (3,530+ Records)</h1>
+        <p>Browse real PostgreSQL tables powering Payments, ERP Inventory &amp; Orders, SME Lending, and Insurance. Any approved agent action or ESB write updates these rows immediately.</p>
+      </div>
+
+      <div class="surface-block">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-5);">
+          <div class="agent-selector" id="data-subtabs" style="margin-bottom:0;" role="tablist" aria-label="Database Tables">
+            <button type="button" class="agent-pill active" data-dataset="customers" role="tab" aria-selected="true">Customers</button>
+            <button type="button" class="agent-pill" data-dataset="payments" role="tab" aria-selected="false">Payments</button>
+            <button type="button" class="agent-pill" data-dataset="inventory" role="tab" aria-selected="false">ERP Inventory</button>
+            <button type="button" class="agent-pill" data-dataset="orders" role="tab" aria-selected="false">ERP Orders</button>
+            <button type="button" class="agent-pill" data-dataset="loans" role="tab" aria-selected="false">Loans</button>
+            <button type="button" class="agent-pill" data-dataset="policies" role="tab" aria-selected="false">Insurance</button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-compact" id="btn-toggle-sim">+ Simulate Payment</button>
+        </div>
+
+        <div class="sim-panel" id="sim-panel" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-3);">
+            <strong style="font-size:var(--text-headline);">Inject Live Payment Anomaly</strong>
+            <button type="button" class="btn btn-ghost" id="btn-close-sim">Close</button>
+          </div>
+          <div class="field-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+            <div class="field"><label for="sim-cid">Customer ID</label><input type="text" class="input mono" id="sim-cid" value="CUST-1001" /></div>
+            <div class="field"><label for="sim-cp">Counterparty</label><input type="text" class="input" id="sim-cp" value="Horizon Grain Supply" /></div>
+            <div class="field"><label for="sim-amt">Amount (USD)</label><input type="number" class="input mono" id="sim-amt" value="7500" /></div>
+            <div class="field"><label for="sim-st">Status</label>
+              <select class="select mono" id="sim-st">
+                <option value="PENDING_SETTLEMENT">PENDING_SETTLEMENT</option>
+                <option value="DUPLICATE_SUSPECTED">DUPLICATE_SUSPECTED</option>
+                <option value="CLEARING_TIMEOUT">CLEARING_TIMEOUT</option>
+                <option value="COMPLETED">COMPLETED</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <span id="sim-result" style="font-size:var(--text-footnote);color:var(--ok);font-weight:500;"></span>
+            <button type="button" class="btn btn-primary btn-compact" id="btn-submit-sim">Insert Transaction</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label for="data-search" class="sr-only">Search records</label>
+          <input type="search" class="input" id="data-search" placeholder="Search by ID, customer name, hub, SKU, or counterparty..." />
+          <label for="data-status-filter" class="sr-only">Filter by status</label>
+          <select class="select" id="data-status-filter"></select>
+          <button type="button" class="btn btn-primary" id="btn-data-search">Search</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead id="data-thead"></thead>
+            <tbody id="data-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span id="data-page-info">Loading records...</span>
+          <div style="display:flex;gap:var(--s-2);">
+            <button type="button" class="btn btn-secondary btn-compact" id="btn-prev-page">Previous</button>
+            <button type="button" class="btn btn-secondary btn-compact" id="btn-next-page">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 5: GOVERNANCE, TYPED FEEDBACK & AUDIT LOG
+         ================================================================ -->
+    <section id="view-governance" class="view-panel" role="tabpanel" aria-label="Governance and Typed Triage">
+      <div class="page-header" style="margin-bottom: var(--s-6);">
+        <h1>Typed Feedback Triage &amp; Governance Audit</h1>
+        <p>Demonstrate strictly typed LLM extraction with zero JSON parsing code alongside the immutable audit log of every HITL approval, ESB write, and AI Gateway block.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="surface-block">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+            <h2 class="section-heading" style="margin:0;">Typed Classification API</h2>
+            <span class="badge badge-neutral mono" id="fb-latency">Idle</span>
+          </div>
+          <p class="section-sub">Calls Ballerina <code>modelProvider-&gt;generate()</code> returning a compile-time typed <code>FeedbackAnalysis</code> record.</p>
+
+          <div class="prompt-chips">
+            <button type="button" class="prompt-chip" id="btn-fb-erp">ERP Stock Alert</button>
+            <button type="button" class="prompt-chip warn" id="btn-fb-pay">Stuck B2B Transfer</button>
+            <button type="button" class="prompt-chip" id="btn-fb-loan">SME Credit Inquiry</button>
+          </div>
+
+          <label for="fb-input" class="sr-only">Feedback text to classify</label>
+          <textarea id="fb-input" class="textarea">Fast checkout and helpful staff at Central Hub #14, but Organic Bakery Flour 25kg was almost out of stock.</textarea>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:var(--s-4);">
+            <button type="button" class="btn btn-primary" id="btn-analyze-fb">Classify with model-&gt;generate()</button>
+          </div>
+
+          <div class="triage-kpis">
+            <div class="triage-metric"><span>Sentiment</span><strong id="fb-sent">—</strong></div>
+            <div class="triage-metric"><span>Domain</span><strong id="fb-bu">—</strong></div>
+            <div class="triage-metric"><span>Urgency</span><strong id="fb-urg">—</strong></div>
+          </div>
+          <pre class="code-view" id="fb-json">// Typed FeedbackAnalysis JSON will appear here</pre>
+        </div>
+
+        <div class="surface-block">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:var(--s-4);">
+            <h2 class="section-heading" style="margin:0;">Audit Trail &amp; HITL Receipts</h2>
+            <button type="button" class="btn btn-secondary btn-compact" id="btn-refresh-audit">Refresh</button>
+          </div>
+
+          <h3 style="margin:0 0 var(--s-2) 0;font-size:var(--text-footnote);color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">Committed Action Receipts</h3>
+          <div class="trace-list" id="audit-receipts" style="max-height:260px;margin-bottom:var(--s-6);"></div>
+
+          <h3 style="margin:0 0 var(--s-2) 0;font-size:var(--text-footnote);color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">Governance Event Stream</h3>
+          <div class="trace-list" id="audit-events" style="max-height:280px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

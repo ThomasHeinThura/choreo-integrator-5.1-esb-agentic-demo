@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<api context="/esb/v1" name="EnterpriseEsbGatewayAPI" xmlns="http://ws.apache.org/ns/synapse">
+
+    <resource methods="GET" uri-template="/health">
+        <inSequence>
+            <payloadFactory media-type="json">
+                <format>{
+  "status": "UP",
+  "engine": "Choreo Labs Integrator ESB (MI 4.7.0)",
+  "context": "/esb/v1",
+  "xmlBridgeContext": "/esb/xml",
+  "routes": 17
+}</format>
+                <args/>
+            </payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="ContentType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="200"/>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="health"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="HTTP_SC" scope="axis2" value="500"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/stats">
+        <inSequence>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/stats"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="stats"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_BACKEND_UNREACHABLE","route":"stats","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/customers/search">
+        <inSequence>
+            <property name="qRaw" expression="$url:q"/>
+            <property name="limRaw" expression="$url:limit"/>
+            <filter xpath="boolean($ctx:qRaw)"><then><property name="uri.var.q" expression="$ctx:qRaw"/></then><else><property name="uri.var.q" value="ALL"/></else></filter>
+            <filter xpath="boolean($ctx:limRaw)"><then><property name="uri.var.limit" expression="$ctx:limRaw"/></then><else><property name="uri.var.limit" value="15"/></else></filter>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/customers?search={uri.var.q}&amp;limit={uri.var.limit}"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="customers-search"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_ROUTE_FAILED","route":"customers-search","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/customers/{customerId}/summary">
+        <inSequence>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/customers/{uri.var.customerId}/summary"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="customer-360-summary"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_ROUTE_FAILED","route":"customer-360-summary","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/payments/customers/{customerId}">
+        <inSequence>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/payments/customers/{uri.var.customerId}"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="payments-customer-read"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_ROUTE_FAILED","route":"payments-customer-read","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/payments/flagged">
+        <inSequence>
+            <property name="limRaw" expression="$url:limit"/>
+            <filter xpath="boolean($ctx:limRaw)"><then><property name="uri.var.limit" expression="$ctx:limRaw"/></then><else><property name="uri.var.limit" value="15"/></else></filter>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/payments/flagged?limit={uri.var.limit}"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="payments-flagged-queue"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_ROUTE_FAILED","route":"payments-flagged-queue","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="POST" uri-template="/payments/refunds">
+        <inSequence>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="ContentType" scope="axis2" value="application/json"/>
+            <property name="DISABLE_CHUNKING" scope="axis2" value="true"/>
+            <call><endpoint><http method="post" uri-template="http://core-backend:8080/api/payments/refunds"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="payments-refund-write"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_WRITE_FAILED","route":"payments-refund-write","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/erp/inventory/alerts">
+        <inSequence>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/erp/inventory/alerts"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="erp-inventory-alerts"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_ROUTE_FAILED","route":"erp-inventory-alerts","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/erp/orders">
+        <inSequence>
+            <property name="stRaw" expression="$url:status"/>
+            <property name="limRaw" expression="$url:limit"/>
+            <filter xpath="boolean($ctx:stRaw)"><then><property name="uri.var.status" expression="$ctx:stRaw"/></then><else><property name="uri.var.status" value="ALL"/></else></filter>
+            <filter xpath="boolean($ctx:limRaw)"><then><property name="uri.var.limit" expression="$ctx:limRaw"/></then><else><property name="uri.var.limit" value="15"/></else></filter>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/erp/orders?status={uri.var.status}&amp;limit={uri.var.limit}"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="erp-orders-read"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_ROUTE_FAILED","route":"erp-orders-read","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="POST" uri-template="/erp/purchase-orders">
+        <inSequence>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="ContentType" scope="axis2" value="application/json"/>
+            <property name="DISABLE_CHUNKING" scope="axis2" value="true"/>
+            <call><endpoint><http method="post" uri-template="http://core-backend:8080/api/erp/purchase-orders"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="erp-po-write"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_WRITE_FAILED","route":"erp-po-write","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="POST" uri-template="/erp/reconcile">
+        <inSequence>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="ContentType" scope="axis2" value="application/json"/>
+            <property name="DISABLE_CHUNKING" scope="axis2" value="true"/>
+            <call><endpoint><http method="post" uri-template="http://core-backend:8080/api/erp/reconcile"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="payment-erp-reconcile"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_WRITE_FAILED","route":"payment-erp-reconcile","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/banking/customers/{customerId}">
+        <inSequence>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/banking/customers/{uri.var.customerId}"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="lending-customer-read"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_ROUTE_FAILED","route":"lending-customer-read","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="POST" uri-template="/banking/loans/pre-approve">
+        <inSequence>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="ContentType" scope="axis2" value="application/json"/>
+            <property name="DISABLE_CHUNKING" scope="axis2" value="true"/>
+            <call><endpoint><http method="post" uri-template="http://core-backend:8080/api/banking/loans/pre-approve"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="loan-preapprove-write"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_WRITE_FAILED","route":"loan-preapprove-write","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/insurance/customers/{customerId}">
+        <inSequence>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/insurance/customers/{uri.var.customerId}"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="insurance-customer-read"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_ROUTE_FAILED","route":"insurance-customer-read","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="POST" uri-template="/insurance/offers">
+        <inSequence>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="ContentType" scope="axis2" value="application/json"/>
+            <property name="DISABLE_CHUNKING" scope="axis2" value="true"/>
+            <call><endpoint><http method="post" uri-template="http://core-backend:8080/api/insurance/offers"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="customer-offer-write"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_WRITE_FAILED","route":"customer-offer-write","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="GET" uri-template="/retail/customers/{customerId}">
+        <inSequence>
+            <call><endpoint><http method="get" uri-template="http://core-backend:8080/api/retail/customers/{uri.var.customerId}"/></endpoint></call>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Route" scope="transport" value="retail-loyalty-read"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_ROUTE_FAILED","route":"retail-loyalty-read","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+</api>

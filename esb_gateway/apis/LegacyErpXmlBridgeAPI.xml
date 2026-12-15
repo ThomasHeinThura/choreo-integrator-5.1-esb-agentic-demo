@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<api context="/esb/xml" name="LegacyErpXmlBridgeAPI" xmlns="http://ws.apache.org/ns/synapse">
+
+    <resource methods="POST" uri-template="/purchase-order">
+        <inSequence>
+            <property name="poCustomer" expression="//PurchaseOrder/customerId/text()"/>
+            <property name="poSupplier" expression="//PurchaseOrder/supplier/text()"/>
+            <property name="poStore" expression="//PurchaseOrder/store/text()"/>
+            <property name="poSku" expression="//PurchaseOrder/sku/text()"/>
+            <property name="poQty" expression="//PurchaseOrder/quantity/text()"/>
+            <property name="poRequestedBy" expression="//PurchaseOrder/requestedBy/text()"/>
+
+            <filter xpath="not(boolean($ctx:poCustomer))"><then><property name="poCustomer" value="CUST-1001"/></then></filter>
+            <filter xpath="not(boolean($ctx:poSupplier))"><then><property name="poSupplier" value="Horizon Grain Supply"/></then></filter>
+            <filter xpath="not(boolean($ctx:poStore))"><then><property name="poStore" value="Central Hub #14"/></then></filter>
+            <filter xpath="not(boolean($ctx:poSku))"><then><property name="poSku" value="SKU-FLR-25"/></then></filter>
+            <filter xpath="not(boolean($ctx:poQty))"><then><property name="poQty" value="40"/></then></filter>
+            <filter xpath="not(boolean($ctx:poRequestedBy))"><then><property name="poRequestedBy" value="Legacy-ERP-XML-EDI"/></then></filter>
+
+            <payloadFactory media-type="json">
+                <format>{
+  "customerId": "$1",
+  "supplier": "$2",
+  "storeLocation": "$3",
+  "sku": "$4",
+  "quantity": $5,
+  "requestedBy": "$6",
+  "sourceChannel": "ESB_XML_BRIDGE"
+}</format>
+                <args>
+                    <arg evaluator="xml" expression="$ctx:poCustomer"/>
+                    <arg evaluator="xml" expression="$ctx:poSupplier"/>
+                    <arg evaluator="xml" expression="$ctx:poStore"/>
+                    <arg evaluator="xml" expression="$ctx:poSku"/>
+                    <arg evaluator="xml" expression="$ctx:poQty"/>
+                    <arg evaluator="xml" expression="$ctx:poRequestedBy"/>
+                </args>
+            </payloadFactory>
+
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="ContentType" scope="axis2" value="application/json"/>
+            <property name="DISABLE_CHUNKING" scope="axis2" value="true"/>
+
+            <call><endpoint><http method="post" uri-template="http://core-backend:8080/api/erp/purchase-orders"/></endpoint></call>
+
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <property name="X-ESB-Transform" scope="transport" value="XML-to-JSON-Synapse"/>
+            <property name="X-ESB-Route" scope="transport" value="erp-xml-bridge"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json"><format>{"error":"ESB_XML_BRIDGE_FAILED","detail":"$1"}</format><args><arg evaluator="xml" expression="get-property('ERROR_MESSAGE')"/></args></payloadFactory>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <property name="HTTP_SC" scope="axis2" value="500"/>
+            <property name="X-ESB-Engine" scope="transport" value="Choreo-Labs-ESB-MI-4.7.0"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+</api>
