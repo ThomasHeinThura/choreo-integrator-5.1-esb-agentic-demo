@@ -1,3 +1,12 @@
+FROM node:22-alpine AS web-builder
+
+WORKDIR /web_app
+COPY web_app/package.json web_app/package-lock.json* ./
+RUN npm ci || npm install
+COPY web_app/ ./
+COPY web/assets /web/assets
+RUN npm run build
+
 FROM ballerina/ballerina:2201.14.2 AS builder
 
 USER root
@@ -15,7 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
 
 WORKDIR /app
 COPY --from=builder /src/target/bin/ai_agent.jar /app/ai_agent.jar
-COPY web /app/web
+COPY --from=web-builder /web /app/web
 COPY ai_agent/entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 

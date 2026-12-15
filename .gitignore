@@ -9,3 +9,5 @@ __pycache__/
 *.pyc
 .DS_Store
 *.local.md
+web_app/node_modules/
+**/node_modules/
