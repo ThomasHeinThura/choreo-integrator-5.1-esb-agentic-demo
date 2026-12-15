@@ -162,7 +162,40 @@ isolated function handleAgentOutcome(string agentId, string sessionId, ai:Trace|
 
     string rawReply = outMsg is ai:ChatAssistantMessage ? (outMsg.content ?: "") : outMsg.message();
     boolean grEnabled = guardrails is GuardrailReport ? guardrails.enabled : true;
-    string safeReply = inspectAnswer(rawReply, grEnabled);
+    ReplyGuardrailResult replyRes = inspectAnswerDetailed(rawReply, grEnabled);
+    string safeReply = replyRes.cleanedReply;
+
+    GuardrailReport? mergedGr = guardrails;
+    if guardrails is GuardrailReport {
+        string[] combinedFlags = [...guardrails.flags, ...replyRes.replyFlags];
+        mergedGr = {
+            enabled: guardrails.enabled,
+            blocked: guardrails.blocked,
+            blockReason: guardrails.blockReason,
+            piiRedacted: guardrails.piiRedacted,
+            checksRun: guardrails.checksRun,
+            sanitizedPrompt: guardrails.sanitizedPrompt,
+            flags: combinedFlags,
+            replyChecks: replyRes.replyChecks,
+            replyFlagged: replyRes.flagged
+        };
+    } else {
+        mergedGr = {
+            enabled: true,
+            blocked: false,
+            blockReason: (),
+            piiRedacted: [],
+            checksRun: ["Human Decision Verified"],
+            sanitizedPrompt: "",
+            flags: replyRes.replyFlags,
+            replyChecks: replyRes.replyChecks,
+            replyFlagged: replyRes.flagged
+        };
+    }
+
+    if replyRes.flagged {
+        recordAuditEvent(agentId, sessionId, "REPLY_GUARDRAIL_FLAGGED", string `Reply guardrail flags: ${string:'join(", ", ...replyRes.replyFlags)}`);
+    }
     recordAuditEvent(agentId, sessionId, "COMPLETED", string `Completed turn with ${steps.length()} trace step(s) in ${latencyMs}ms`);
 
     return {
@@ -171,7 +204,7 @@ isolated function handleAgentOutcome(string agentId, string sessionId, ai:Trace|
         sessionId: sessionId,
         reply: safeReply,
         traceSteps: steps,
-        guardrails: guardrails,
+        guardrails: mergedGr,
         latencyMs: latencyMs
     };
 }
@@ -282,7 +315,8 @@ service / on apiListener {
         GuardrailReport gr = inspectPrompt(req.message, req.guardrailsEnabled);
 
         if gr.blocked {
-            recordAuditEvent(req.agentId, req.sessionId, "GUARDRAIL_BLOCKED", gr.blockReason ?: "Blocked by Choreo AI Gateway");
+            string flagLabel = gr.flags.length() > 0 ? string:'join(", ", ...gr.flags) : "GUARDRAIL_BLOCKED";
+            recordAuditEvent(req.agentId, req.sessionId, "GUARDRAIL_BLOCKED", string `[${flagLabel}] ${gr.blockReason ?: "Blocked by Choreo AI Gateway"}`);
             return {
                 status: "BLOCKED",
                 agentId: req.agentId,
@@ -291,7 +325,7 @@ service / on apiListener {
                 traceSteps: [
                     {
                         stepType: "AI_GATEWAY_BLOCK",
-                        name: "Prompt Injection Shield",
+                        name: flagLabel,
                         detail: gr.blockReason ?: "Blocked"
                     }
                 ],

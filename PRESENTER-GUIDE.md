@@ -1,6 +1,6 @@
 # Live Demo Presenter Guide & Test Prompts
 
-A plain-English guide for presenting and testing the Choreo Labs Integrator 5.1 ESB, MCP, and Agentic AI showcase. Use this alongside [DEMO-SCRIPT.md](DEMO-SCRIPT.md) and the live console at [http://localhost:9090](http://localhost:9090).
+A plain-English guide for presenting and testing the Choreo Labs Integrator 5.1 ESB, MCP, and Agentic AI showcase. Use this alongside **[DEMO-PROMPTS-100.md](DEMO-PROMPTS-100.md)** (100 curated prompts across all use cases), [DEMO-SCRIPT.md](DEMO-SCRIPT.md), and the live console at [http://localhost:9090](http://localhost:9090).
 
 ---
 
@@ -21,8 +21,8 @@ Check four things before sharing your screen:
    - Model connected (`gpt-6-luna` or your configured deployment)
    - ESB Gateway healthy
    - MCP Server `8 tools ready`
-   - PostgreSQL `3,530 records` (or higher after live writes)
-4. Choose Light mode for bright rooms or Dark mode for dim rooms via the top-right toggle. To reset the database back to a clean 3,530-row baseline before a new demo, run `docker compose down -v && ./run.sh`.
+   - PostgreSQL `5,600 records` (or higher after live writes)
+4. Choose Light mode for bright rooms or Dark mode for dim rooms via the top-right toggle. To reset the database back to a clean 5,600-row baseline before a new demo, run `docker compose down -v && ./run.sh`.
 
 ---
 

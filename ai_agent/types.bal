@@ -17,6 +17,16 @@ public type GuardrailReport record {|
     string[] piiRedacted;
     string[] checksRun;
     string sanitizedPrompt;
+    string[] flags = [];
+    string[] replyChecks = [];
+    boolean replyFlagged = false;
+|};
+
+public type ReplyGuardrailResult record {|
+    string cleanedReply;
+    string[] replyChecks;
+    string[] replyFlags;
+    boolean flagged;
 |};
 
 public type TraceStep record {|

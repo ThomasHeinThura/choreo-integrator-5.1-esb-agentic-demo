@@ -1,10 +1,10 @@
 # Choreo Labs Integrator 5.1 — Enterprise ESB, MCP & Agentic AI Showcase
 
-A self-contained, vendor-neutral enterprise reference POC demonstrating **Choreo Labs Integrator 5.1** (Ballerina `2201.14.2`), **Apache Synapse ESB mediation**, a **Streamable HTTP MCP server**, **AI Gateway guardrails**, **Human-in-the-Loop (HITL) durable approvals**, and a live **3,530-record PostgreSQL** enterprise backend — packaged as a one-command Docker Compose stack.
+A self-contained, vendor-neutral enterprise reference POC demonstrating **Choreo Labs Integrator 5.1** (Ballerina `2201.14.2`), **Apache Synapse ESB mediation**, a **Streamable HTTP MCP server**, **AI Gateway Prompt + Reply guardrails**, **Human-in-the-Loop (HITL) durable approvals**, and a live **5,600+ record PostgreSQL** enterprise backend — packaged as a one-command Docker Compose stack.
 
-> *"Most AI demos just wrap an LLM around fake JSON. Here we built the real enterprise stack. We have 3,530 live records in PostgreSQL across Payments, ERP, Lending, and Insurance. Sitting in front of that is an Apache Synapse ESB with 17 routes, an MCP server exposing 8 read-only tools, and 4 domain AI agents running on Choreo Labs Integrator 5.1. Every prompt passes through an AI Gateway first, and no agent can write to the database without a human clicking Approve."*
+> *"Most AI demos just wrap an LLM around fake JSON. Here we built the real enterprise stack. We have 5,600+ live records in PostgreSQL across Payments, ERP, Lending, and Insurance. Sitting in front of that is an Apache Synapse ESB with 17 routes, an MCP server exposing 8 read-only tools, and 4 domain AI agents running on Choreo Labs Integrator 5.1. Every prompt and reply passes through an AI Gateway first, and no agent can write to the database without a human clicking Approve."*
 
-**Live Demo Guides:** [Full Presenter Guide & Test Prompts (`PRESENTER-GUIDE.md`)](PRESENTER-GUIDE.md) · [5-Minute Quick Script (`DEMO-SCRIPT.md`)](DEMO-SCRIPT.md)
+**Live Demo Guides:** [100 Ready-to-Paste Test Prompts (`DEMO-PROMPTS-100.md`)](DEMO-PROMPTS-100.md) · [Full Presenter Guide (`PRESENTER-GUIDE.md`)](PRESENTER-GUIDE.md) · [5-Minute Quick Script (`DEMO-SCRIPT.md`)](DEMO-SCRIPT.md)
 
 ---
 
@@ -21,7 +21,7 @@ Enterprises already run separate core systems for Payments, ERP/Supply Chain, Co
 | **Core Systems** | Siloed Payments, ERP/XML, Banking, and Insurance platforms | Kept completely untouched — connected once via ESB mediation (`17` routes) |
 | **Legacy Protocols** | XML/EDI feeds and point-to-point batch scripts | Real-time Apache Synapse XML-to-JSON transformation (`POST /esb/xml/purchase-order`) |
 | **AI Tool Access** | Uncontrolled scripts or hardcoded mock JSON | Governed Streamable HTTP MCP Server (`8` read-only tools) |
-| **AI Security & PII** | Raw customer data sent straight to external LLMs | Centralized AI Gateway (`1 ms` prompt injection shield + Card/SSN/Email/Phone masking) |
+| **AI Security & PII** | Raw customer data sent straight to external LLMs | Centralized AI Gateway (`1 ms` prompt injection, cyber-abuse, off-topic/BTC/personal shield + PII masking + **Reply Guardrail flags**) |
 | **Write Governance** | Risky unsupervised mutations or manual swivel-chair ops | Durable HITL approval gates (**Supervisor**, **Planner**, **Loan Officer**, **Advisor**) + PostgreSQL receipts |
 
 ### How Each Domain Agent Helps Across Existing Systems
@@ -111,19 +111,19 @@ There are **4 specialized domain agents** running inside `ai_agent/agents.bal`, 
 
 ### Seeded PostgreSQL Dataset (`core_backend/` on `:5439`)
 
-Deterministically seeded on first startup (**3,530+ domain records** plus live audit tables):
+Deterministically seeded on first startup (**5,600+ domain records** plus live audit tables and 8 flagship anchor personas `CUST-1001`..`CUST-1008`):
 
 | Table | Seeded Rows | Anchor Demo Records |
 |---|---:|---|
-| `customers` | 500 | `CUST-1001` (Elena Vance), `CUST-1002` (Marcus Chen), `CUST-1003` (Priya Nair) |
-| `payment_wallets` | 500 | Linked 1:1 with customers |
-| `payment_transactions` | 1,200 | `TX-88412` ($12,500 `PENDING_SETTLEMENT`), `TX-88905` (`DUPLICATE_SUSPECTED`), `TX-88390` (for PO reconciliation) |
-| `erp_products` | 80 | `SKU-FLR-25` (Organic Bakery Flour 25kg), `SKU-COF-30` (Espresso Roast) |
-| `erp_inventory` | 250 | `INV-0001` (`SKU-FLR-25` at Central Hub #14: 4 / 15 `LOW_STOCK`), `INV-0002` (`SKU-FLR-50`: 6 / 20 `CRITICAL`) |
-| `erp_purchase_orders` | 400 | `PO-2026-1001` (`PENDING_PAYMENT` for reconciliation) |
-| `loan_applications` | 250 | `LN-2026-441` ($95,000 working capital, projected DSR 27.5%) |
-| `insurance_policies` | 350 | Key-person collateral policy for `CUST-1002`; coverage gap for `CUST-1003` |
-| `action_receipts` & `governance_events` | Live | Persists every approved HITL receipt and AI Gateway security event across restarts |
+| `customers` | 800 | `CUST-1001`..`CUST-1008` (Elena Vance, Marcus Chen, Priya Nair, Kenji Tanaka high-DSR, Sofia Morales opt-out consent, David Okafor lapsed policy, Amara Patel open claim, Oliver Laurent Zurich wire) |
+| `payment_wallets` | 800 | Linked 1:1 with customers |
+| `payment_transactions` | 2,000 | `TX-88412` (`$12,500` stuck), `TX-88905` (duplicate), `TX-88950` (clearing timeout), `TX-88961` (stuck), `TX-88972` (duplicate wire), `TX-88985` (ready to reconcile) |
+| `erp_products` | 100 | `SKU-FLR-25`, `SKU-FLR-50`, `SKU-COF-30`, `SKU-NDL-24`, `SKU-TEA-24`, `SKU-VIT-10` |
+| `erp_inventory` | 400 | `INV-0001`..`INV-0006` (`LOW_STOCK` & `CRITICAL` alerts across Singapore, London, Austin, Tokyo, Toronto, Zurich) |
+| `erp_purchase_orders` | 600 | `PO-2026-1001`..`PO-2026-1004` (`PENDING_PAYMENT` & `OPEN` for live reconciliation) |
+| `loan_applications` | 400 | `LN-2026-441` (DSR `27.5%` pass), `LN-2026-442` (DSR `49.8%` policy decline edge case), `LN-2026-443` (DSR `20.88%` fast-track) |
+| `insurance_policies` | 500 | Active collateral (`POL-KM-3309`), lapsed policy (`POL-LAP-4401`), open claim (`POL-CLM-5502`), coverage gap (`CUST-1003`) |
+| `action_receipts` & `governance_events` | Live | Persists every approved HITL receipt, prompt guardrail block, and reply guardrail flag across restarts |
 
 ---
 
@@ -179,6 +179,7 @@ docker compose down -v    # Stop and wipe PostgreSQL volume for a clean 3,530-ro
 ├── core_backend/       # FastAPI + PostgreSQL 18 schema, 3,530-row deterministic seeder & audit store (:8080)
 ├── web/                # Apple-HIG inspired adaptive Light/Dark Showcase UI (HTML, CSS, Vanilla JS)
 ├── docs/               # Animated HTML architecture drawings, GIFs & IDE/UI screenshots
+├── DEMO-PROMPTS-100.md # 100 copy-paste test prompts across all 5 use cases & guardrail flags
 ├── PRESENTER-GUIDE.md  # Full live presentation walkthrough & ready-to-paste test prompts
 ├── DEMO-SCRIPT.md      # 5-minute executive demo quick script
 ├── scripts/            # Environment helper scripts
