@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Choreo Labs Integrator 5.1 Plugs Into Existing Enterprise Systems</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1280px;
+      height: 700px;
+      overflow: hidden;
+      background: #0B0D12;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      color: #F5F5F7;
+    }
+    svg { display: block; width: 1280px; height: 700px; }
+    .mono {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <svg id="stage" viewBox="0 0 1280 700" width="1280" height="700" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.05" fill="#232B3D" opacity="0.65" />
+      </pattern>
+      <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+        <stop offset="0%" stop-color="#131B2E" />
+        <stop offset="100%" stop-color="#0B0D12" />
+      </radialGradient>
+      <filter id="glowBlue" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="4" result="b" />
+        <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3385FF" />
+      </marker>
+      <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34D399" />
+      </marker>
+      <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FBBF24" />
+      </marker>
+    </defs>
+
+    <rect width="1280" height="700" fill="url(#bgGlow)" />
+    <rect id="gridLayer" width="1280" height="700" fill="url(#dotGrid)" opacity="0.85" />
+
+    <!-- Header -->
+    <g id="header">
+      <circle cx="58" cy="46" r="6" fill="#3385FF" />
+      <circle cx="58" cy="46" r="11" fill="none" stroke="#3385FF" stroke-width="1.5" opacity="0.4" />
+      <text x="80" y="43" fill="#F5F5F7" font-size="20" font-weight="700" letter-spacing="-0.3">Existing Enterprise Systems → Choreo Labs Integrator 5.1</text>
+      <text x="80" y="64" fill="#8E96A8" font-size="13" font-weight="500">Non-Invasive Integration &amp; Governed AI Overlay — Connect Once, Keep Core Systems Untouched</text>
+
+      <!-- Before vs After Pill -->
+      <rect x="854" y="28" width="378" height="36" rx="18" fill="#151922" stroke="#283146" stroke-width="1" />
+      <circle cx="878" cy="46" r="4.5" fill="#94A3B8" />
+      <text x="890" y="50" fill="#B4BAC7" font-size="12" font-weight="600">Existing Core</text>
+      <circle cx="992" cy="46" r="4.5" fill="#3385FF" />
+      <text x="1004" y="50" fill="#B4BAC7" font-size="12" font-weight="600">BI 5.1 Overlay</text>
+      <circle cx="1112" cy="46" r="4.5" fill="#FBBF24" />
+      <text x="1124" y="50" fill="#B4BAC7" font-size="12" font-weight="600">HITL Approval</text>
+    </g>
+
+    <!-- Column 1 Enclosure: Existing Core Systems -->
+    <g id="colExisting">
+      <rect x="48" y="96" width="290" height="486" rx="18" fill="#11151F" stroke="#2D374D" stroke-width="1.4" stroke-dasharray="6 5" />
+      <text x="66" y="122" fill="#94A3B8" font-size="11" font-weight="700" letter-spacing="1" class="mono">1. EXISTING CORE SYSTEMS</text>
+      <text x="66" y="140" fill="#64748B" font-size="11.5" font-weight="500">Siloed · Unchanged · No Rip &amp; Replace</text>
+    </g>
+
+    <!-- Column 2 Enclosure: Integrator 5.1 Overlay -->
+    <g id="colOverlay" opacity="0">
+      <rect id="overlayBorder" x="394" y="96" width="352" height="486" rx="18" fill="#101829" stroke="#3385FF" stroke-width="1.8" />
+      <text x="414" y="122" fill="#579BFF" font-size="11" font-weight="700" letter-spacing="1" class="mono">2. CHOREO LABS INTEGRATOR 5.1</text>
+      <text x="414" y="140" fill="#8E96A8" font-size="11.5" font-weight="500">ESB + MCP + AI Gateway + Durable HITL</text>
+    </g>
+
+    <!-- Column 3 Enclosure: 4 Governed AI Agents -->
+    <g id="colAgents" opacity="0">
+      <rect x="802" y="96" width="430" height="486" rx="18" fill="#11151F" stroke="#2D374D" stroke-width="1.4" />
+      <text x="822" y="122" fill="#34D399" font-size="11" font-weight="700" letter-spacing="1" class="mono">3. 4 DOMAIN AGENTS + HUMAN GATES</text>
+      <text x="822" y="140" fill="#8E96A8" font-size="11.5" font-weight="500">Agent Drafts in Seconds · Human Approves Writes</text>
+    </g>
+
+    <!-- Connectors Layer -->
+    <g id="edgesLayer"></g>
+
+    <!-- Cards Layer -->
+    <g id="cardsLayer"></g>
+
+    <!-- Glowing Packets Layer -->
+    <g id="packetsLayer"></g>
+
+    <!-- Bottom Narration Bar -->
+    <g id="tickerGroup">
+      <rect x="48" y="608" width="1184" height="62" rx="14" fill="#151922" stroke="#252D40" stroke-width="1.2" />
+      <rect id="phaseBg" x="66" y="623" width="142" height="28" rx="8" fill="#1E2536" />
+      <text id="phaseTxt" x="137" y="641" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="700" class="mono">EXISTING STACK</text>
+      <text id="tickerTitle" x="224" y="641" fill="#F5F5F7" font-size="14" font-weight="600">Today: 4 separate core platforms with point-to-point scripts and manual triage</text>
+      <text id="tickerMeta" x="1212" y="641" text-anchor="end" fill="#8E96A8" font-size="12" font-weight="500" class="mono">0.0s / 10.0s</text>
+      <rect x="66" y="660" width="1148" height="3" rx="1.5" fill="#22293A" />
+      <rect id="progressFill" x="66" y="660" width="0" height="3" rx="1.5" fill="#3385FF" />
+    </g>
+  </svg>
+
+  <script>
+    (function () {
+      const NS = "http://www.w3.org/2000/svg";
+      const TOTAL = 10.0;
+
+      function el(tag, attrs = {}, parent = null) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+        if (parent) parent.appendChild(n);
+        return n;
+      }
+
+      const cardsLayer = document.getElementById("cardsLayer");
+      const edgesLayer = document.getElementById("edgesLayer");
+      const packetsLayer = document.getElementById("packetsLayer");
+
+      // 4 Existing Enterprise Core Systems (Left Column)
+      const EXISTING = [
+        { id: "ex-pay", y: 162, title: "Payments Ledger", sub1: "1,200+ tx · stuck & duplicate queues", sub2: "Wallet & settlement backend", badge: "LEDGER", color: "#38BDF8" },
+        { id: "ex-erp", y: 266, title: "ERP & Legacy XML", sub1: "80 SKUs · 250 hubs · 400 POs", sub2: "REST + legacy EDI/XML feeds", badge: "ERP/XML", color: "#A78BFA" },
+        { id: "ex-bnk", y: 370, title: "Core Banking", sub1: "500 accounts · 250 SME loans", sub2: "Credit score & DSR ledger", badge: "BANKING", color: "#34D399" },
+        { id: "ex-ins", y: 474, title: "Insurance & Retail", sub1: "350 policies · store loyalty", sub2: "Coverage & consent records", badge: "INS/RET", color: "#FB7185" }
+      ];
+
+      // 4 Overlay Platform Layers inside Integrator 5.1 (Center Column)
+      const OVERLAY = [
+        { id: "ov-gw", y: 162, title: "AI Gateway Guardrails", sub1: "1 ms Prompt Injection Shield · PII Masking", sub2: "Centralized security before any LLM call", badge: "SECURITY", color: "#34D399" },
+        { id: "ov-mcp", y: 266, title: "MCP Tool Server (:9091)", sub1: "8 Read-Only Streamable HTTP Tools", sub2: "Standardized AI access across all domains", badge: "MCP", color: "#3385FF" },
+        { id: "ov-esb", y: 370, title: "Apache Synapse ESB (:8290)", sub1: "17 Routes · REST + Legacy XML → JSON", sub2: "Non-invasive mediation over core systems", badge: "ESB", color: "#34D399" },
+        { id: "ov-hitl", y: 474, title: "Durable HITL & Policy RAG", sub1: "SOP Grounding · Pause for Human · Audit DB", sub2: "Persistent receipts in PostgreSQL 18", badge: "GOVERN", color: "#FBBF24" }
+      ];
+
+      // 4 Domain AI Agents + Human Approval Gates (Right Column)
+      const AGENTS = [
+        {
+          id: "ag-pay", y: 162, title: "Payments Recovery Agent",
+          sub1: "Inspects flagged queues, stuck & duplicate tx",
+          gate: "Supervisor Gate", sources: ["ex-pay", "ex-ins"],
+          activeFrom: 4.5, activeTo: 5.5,
+          summary: "Payments Recovery Agent: reads flagged queues & stuck transfers via MCP/ESB → escalates refunds via Supervisor gate"
+        },
+        {
+          id: "ag-erp", y: 266, title: "ERP Supply Chain Agent",
+          sub1: "Low-stock POs & B2B payment-to-PO sync",
+          gate: "Planner Gate", sources: ["ex-erp", "ex-pay"],
+          activeFrom: 5.5, activeTo: 6.5,
+          summary: "ERP Supply Chain Agent: spots hub stockouts, drafts replenishment POs & reconciles unpaid POs via Planner gate"
+        },
+        {
+          id: "ag-lnd", y: 370, title: "SME Lending Agent",
+          sub1: "Parallel Banking + Payments + Insurance (DSR ≤ 40%)",
+          gate: "Loan Officer Gate", sources: ["ex-bnk", "ex-pay", "ex-ins"],
+          activeFrom: 6.5, activeTo: 7.5,
+          summary: "SME Lending Agent: pulls Banking, Payments & Insurance collateral in parallel to verify DSR ≤ 40% → Loan Officer gate"
+        },
+        {
+          id: "ag-360", y: 474, title: "Customer 360 Agent",
+          sub1: "Verifies consent first, scans all 4 domains for gaps",
+          gate: "Advisor Gate", sources: ["ex-pay", "ex-erp", "ex-bnk", "ex-ins"],
+          activeFrom: 7.5, activeTo: 8.6,
+          summary: "Customer 360 Agent: verifies data consent, pulls all 4 domains in parallel & proposes 1 tailored offer → Advisor gate"
+        }
+      ];
+
+      const cardMap = {};
+
+      function createCard({ id, x, y, w, h, title, sub1, sub2: sub2Text, badge, color, gate }) {
+        const g = el("g", { id }, cardsLayer);
+        const glow = el("rect", {
+          x: x - 3, y: y - 3, width: w + 6, height: h + 6, rx: 15,
+          fill: "none", stroke: color, "stroke-width": 2.4, opacity: 0
+        }, g);
+        const fill = el("rect", {
+          x, y, width: w, height: h, rx: 12,
+          fill: "#171C28", stroke: "#283247", "stroke-width": 1.3
+        }, g);
+        const border = el("rect", {
+          x, y, width: w, height: h, rx: 12,
+          fill: "none", stroke: color, "stroke-width": 1.6, opacity: 0.45
+        }, g);
+        const perim = 2 * (w + h);
+        border.setAttribute("stroke-dasharray", String(perim));
+        border.setAttribute("stroke-dashoffset", String(perim));
+
+        const inner = el("g", {}, g);
+        el("circle", { cx: x + 16, cy: y + 24, r: 4, fill: color }, inner);
+
+        if (badge) {
+          const bw = Math.max(54, badge.length * 7.2 + 14);
+          el("rect", {
+            x: x + w - bw - 12, y: y + 12, width: bw, height: 22, rx: 6,
+            fill: "#1E2638", stroke: "#2D3852", "stroke-width": 1
+          }, inner);
+          const bt = el("text", {
+            x: x + w - bw / 2 - 12, y: y + 26.5, "text-anchor": "middle",
+            fill: color, "font-size": 10, "font-weight": 700, class: "mono"
+          }, inner);
+          bt.textContent = badge;
+        }
+
+        if (gate) {
+          const gw = Math.max(102, gate.length * 6.8 + 18);
+          el("rect", {
+            x: x + w - gw - 12, y: y + 12, width: gw, height: 22, rx: 11,
+            fill: "#2F230B", stroke: "#FBBF24", "stroke-width": 1
+          }, inner);
+          const gt = el("text", {
+            x: x + w - gw / 2 - 12, y: y + 26.5, "text-anchor": "middle",
+            fill: "#FBBF24", "font-size": 10, "font-weight": 700, class: "mono"
+          }, inner);
+          gt.textContent = gate;
+        }
+
+        const tEl = el("text", {
+          x: x + 28, y: y + 28.5, fill: "#F5F5F7", "font-size": 14.5, "font-weight": 700, "letter-spacing": "-0.2"
+        }, inner);
+        tEl.textContent = title;
+
+        const sEl = el("text", {
+          x: x + 16, y: y + 58, fill: "#A3ADBF", "font-size": 12, "font-weight": 500
+        }, inner);
+        sEl.textContent = sub1;
+
+        const sub2 = el("text", {
+          x: x + 16, y: y + 76, fill: "#69758E", "font-size": 10.5, "font-weight": 600, class: "mono"
+        }, inner);
+        if (gate) sub2.textContent = "Read via MCP/ESB · Write paused for human sign-off";
+        else if (sub2Text) sub2.textContent = sub2Text;
+
+        cardMap[id] = { g, glow, fill, border, inner, perim, color, x, y, w, h };
+      }
+
+      EXISTING.forEach(c => createCard({ ...c, x: 66, w: 254, h: 86 }));
+      OVERLAY.forEach(c => createCard({ ...c, x: 414, w: 312, h: 86 }));
+      AGENTS.forEach(c => createCard({ ...c, x: 822, w: 390, h: 86, color: "#3385FF" }));
+
+      // Horizontal bridge arrows: Left Column -> Center Overlay (x=320..410) & Center Overlay -> Right Agents (x=726..818)
+      const leftEdges = [];
+      const rightEdges = [];
+
+      EXISTING.forEach((ex, i) => {
+        const cy = ex.y + 43;
+        const p = el("path", {
+          d: `M 320 ${cy} L 410 ${cy}`, fill: "none", stroke: "#34D399",
+          "stroke-width": 2, "stroke-linecap": "round", opacity: 0
+        }, edgesLayer);
+        const len = p.getTotalLength();
+        leftEdges.push({ id: ex.id, path: p, len, cy });
+      });
+
+      AGENTS.forEach((ag, i) => {
+        const cy = ag.y + 43;
+        const p = el("path", {
+          d: `M 726 ${cy} L 818 ${cy}`, fill: "none", stroke: "#3385FF",
+          "stroke-width": 2, "stroke-linecap": "round", opacity: 0
+        }, edgesLayer);
+        const len = p.getTotalLength();
+        rightEdges.push({ id: ag.id, path: p, len, cy });
+      });
+
+      // Packets for active agent showcases
+      const pktLeft = [0, 1, 2, 3].map(() => {
+        const g = el("g", { opacity: 0, filter: "url(#glowBlue)" }, packetsLayer);
+        el("circle", { r: 7, fill: "#34D399", opacity: 0.3 }, g);
+        el("circle", { r: 4, fill: "#FFFFFF", stroke: "#34D399", "stroke-width": 2 }, g);
+        return g;
+      });
+      const pktRight = el("g", { opacity: 0, filter: "url(#glowBlue)" }, packetsLayer);
+      el("circle", { r: 8, fill: "#FBBF24", opacity: 0.35 }, pktRight);
+      el("circle", { r: 4.5, fill: "#FFFFFF", stroke: "#FBBF24", "stroke-width": 2 }, pktRight);
+
+      function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+      function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
+
+      function setCardProgress(id, p, glowing = false) {
+        const c = cardMap[id];
+        if (!c) return;
+        const ep = easeOut(clamp01(p));
+        c.g.setAttribute("opacity", ep > 0.01 ? "1" : "0");
+        c.border.setAttribute("stroke-dashoffset", (c.perim * (1 - ep)).toFixed(1));
+        c.fill.setAttribute("opacity", ep.toFixed(3));
+        c.inner.setAttribute("opacity", clamp01((ep - 0.15) / 0.85).toFixed(3));
+        c.glow.setAttribute("opacity", glowing ? "0.95" : "0");
+        c.border.setAttribute("stroke-opacity", glowing ? "1" : "0.48");
+      }
+
+      function seekTo(rawT) {
+        const t = ((rawT % TOTAL) + TOTAL) % TOTAL;
+
+        // Reset packets
+        pktLeft.forEach(p => p.setAttribute("opacity", "0"));
+        pktRight.setAttribute("opacity", "0");
+
+        // Column 1: Existing systems draw in first (0.0 -> 1.8s)
+        EXISTING.forEach((ex, i) => {
+          setCardProgress(ex.id, (t - (0.1 + i * 0.32)) / 0.5, false);
+        });
+
+        // Column 2: Integrator 5.1 Overlay drops in (1.8 -> 3.4s)
+        const ovWrapP = easeOut(clamp01((t - 1.75) / 0.5));
+        document.getElementById("colOverlay").setAttribute("opacity", ovWrapP.toFixed(3));
+        OVERLAY.forEach((ov, i) => {
+          setCardProgress(ov.id, (t - (1.95 + i * 0.28)) / 0.45, false);
+        });
+
+        // Left connectors snap onto existing systems (2.6 -> 3.4s)
+        leftEdges.forEach((e, i) => {
+          const p = easeOut(clamp01((t - (2.65 + i * 0.14)) / 0.35));
+          e.path.setAttribute("opacity", p > 0.01 ? "0.85" : "0");
+          e.path.setAttribute("stroke-dasharray", String(e.len));
+          e.path.setAttribute("stroke-dashoffset", (e.len * (1 - p)).toFixed(1));
+          if (p > 0.95) e.path.setAttribute("marker-end", "url(#arrGreen)");
+          else e.path.removeAttribute("marker-end");
+        });
+
+        // Column 3: 4 Domain Agents appear (3.2 -> 4.4s)
+        const agWrapP = easeOut(clamp01((t - 3.2) / 0.45));
+        document.getElementById("colAgents").setAttribute("opacity", agWrapP.toFixed(3));
+        AGENTS.forEach((ag, i) => {
+          setCardProgress(ag.id, (t - (3.35 + i * 0.22)) / 0.42, false);
+        });
+
+        // Right connectors draw in (3.7 -> 4.4s)
+        rightEdges.forEach((e, i) => {
+          const p = easeOut(clamp01((t - (3.72 + i * 0.12)) / 0.32));
+          e.path.setAttribute("opacity", p > 0.01 ? "0.85" : "0");
+          e.path.setAttribute("stroke-dasharray", String(e.len));
+          e.path.setAttribute("stroke-dashoffset", (e.len * (1 - p)).toFixed(1));
+          if (p > 0.95) e.path.setAttribute("marker-end", "url(#arrBlue)");
+          else e.path.removeAttribute("marker-end");
+        });
+
+        // Phase 3 (4.5s -> 8.6s): Highlight each of the 4 Domain Agents and its exact Existing Systems in parallel!
+        let activeAgent = null;
+        AGENTS.forEach((ag, agIdx) => {
+          if (t >= ag.activeFrom && t < ag.activeTo) {
+            activeAgent = { ag, agIdx };
+            const localP = (t - ag.activeFrom) / (ag.activeTo - ag.activeFrom);
+
+            // Glow active agent + overlay platform
+            cardMap[ag.id].glow.setAttribute("opacity", "0.95");
+            cardMap[ag.id].border.setAttribute("stroke-opacity", "1");
+            ["ov-gw", "ov-mcp", "ov-esb", "ov-hitl"].forEach(id => {
+              cardMap[id].glow.setAttribute("opacity", "0.55");
+            });
+
+            // Glow & animate packets from every existing system this agent reads!
+            ag.sources.forEach((srcId) => {
+              cardMap[srcId].glow.setAttribute("opacity", "0.95");
+              cardMap[srcId].border.setAttribute("stroke-opacity", "1");
+              const exIdx = EXISTING.findIndex(x => x.id === srcId);
+              if (exIdx >= 0 && localP < 0.65) {
+                const lp = clamp01(localP / 0.65);
+                const pt = leftEdges[exIdx].path.getPointAtLength(leftEdges[exIdx].len * lp);
+                pktLeft[exIdx].setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+                pktLeft[exIdx].setAttribute("opacity", "1");
+              }
+            });
+
+            // Animate amber governed decision packet into the active Agent + Human Gate
+            if (localP >= 0.35) {
+              const rp = clamp01((localP - 0.35) / 0.55);
+              const pt = rightEdges[agIdx].path.getPointAtLength(rightEdges[agIdx].len * rp);
+              pktRight.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+              pktRight.setAttribute("opacity", "1");
+            }
+          }
+        });
+
+        // Bottom Narration Ticker
+        const bg = document.getElementById("phaseBg");
+        const pt = document.getElementById("phaseTxt");
+        const title = document.getElementById("tickerTitle");
+        const prog = document.getElementById("progressFill");
+
+        if (t < 1.8) {
+          bg.setAttribute("fill", "#1E2536"); pt.setAttribute("fill", "#CBD5E1"); pt.textContent = "1. AS-IS SYSTEMS";
+          title.textContent = "Existing Enterprise Stack: 4 separate core platforms (3,530+ live rows) kept completely untouched";
+          prog.setAttribute("fill", "#94A3B8");
+        } else if (t < 3.4) {
+          bg.setAttribute("fill", "#172A4D"); pt.setAttribute("fill", "#579BFF"); pt.textContent = "2. BI 5.1 OVERLAY";
+          title.textContent = "Choreo Labs Integrator 5.1 plugs in non-invasively: AI Gateway + 8 MCP Tools + 17 ESB Routes + HITL";
+          prog.setAttribute("fill", "#3385FF");
+        } else if (t < 4.5) {
+          bg.setAttribute("fill", "#103227"); pt.setAttribute("fill", "#34D399"); pt.textContent = "3. 4 AI AGENTS";
+          title.textContent = "4 Domain AI Agents connect through governed MCP & ESB layers with mandatory human approval gates";
+          prog.setAttribute("fill", "#34D399");
+        } else if (activeAgent) {
+          bg.setAttribute("fill", "#33250B"); pt.setAttribute("fill", "#FBBF24");
+          pt.textContent = `AGENT ${activeAgent.agIdx + 1} / 4`;
+          title.textContent = activeAgent.ag.summary;
+          prog.setAttribute("fill", "#FBBF24");
+        } else {
+          bg.setAttribute("fill", "#103227"); pt.setAttribute("fill", "#34D399"); pt.textContent = "ZERO REWRITE";
+          title.textContent = "Connect existing systems once · AI drafts across domains in parallel · Humans approve every write";
+          prog.setAttribute("fill", "#34D399");
+        }
+
+        document.getElementById("tickerMeta").textContent = `${t.toFixed(1)}s / ${TOTAL.toFixed(1)}s`;
+        prog.setAttribute("width", (1148 * (t / TOTAL)).toFixed(1));
+      }
+
+      window.seekTo = seekTo;
+      window.TOTAL_DURATION = TOTAL;
+
+      const isCapture = new URLSearchParams(window.location.search).get("capture") === "1";
+      seekTo(0);
+      if (!isCapture) {
+        const start = performance.now();
+        function loop(now) {
+          seekTo((now - start) / 1000);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+    })();
+  </script>
+</body>
+</html>

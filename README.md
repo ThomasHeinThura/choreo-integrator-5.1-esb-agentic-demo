@@ -2,6 +2,35 @@
 
 A self-contained, vendor-neutral enterprise reference POC demonstrating **Choreo Labs Integrator 5.1** (Ballerina `2201.14.2`), **Apache Synapse ESB mediation**, a **Streamable HTTP MCP server**, **AI Gateway guardrails**, **Human-in-the-Loop (HITL) durable approvals**, and a live **3,530-record PostgreSQL** enterprise backend — packaged as a one-command Docker Compose stack.
 
+> *"Most AI demos just wrap an LLM around fake JSON. Here we built the real enterprise stack. We have 3,530 live records in PostgreSQL across Payments, ERP, Lending, and Insurance. Sitting in front of that is an Apache Synapse ESB with 17 routes, an MCP server exposing 8 read-only tools, and 4 domain AI agents running on Choreo Labs Integrator 5.1. Every prompt passes through an AI Gateway first, and no agent can write to the database without a human clicking Approve."*
+
+**Live Demo Guides:** [Full Presenter Guide & Test Prompts (`PRESENTER-GUIDE.md`)](PRESENTER-GUIDE.md) · [5-Minute Quick Script (`DEMO-SCRIPT.md`)](DEMO-SCRIPT.md)
+
+---
+
+## Existing Enterprise Architecture -> How Integrator 5.1 Fits In
+
+Enterprises already run separate core systems for Payments, ERP/Supply Chain, Core Banking/Lending, and Insurance/Retail. **Choreo Labs Integrator 5.1 does not require ripping out or rewriting legacy backends.** It plugs in as a non-invasive integration and governed AI overlay:
+
+![Existing Enterprise Systems to Choreo Labs Integrator 5.1 Overlay](docs/images/existing-vs-integrator.gif)
+
+> Interactive HTML drawing source: [`docs/existing-vs-integrator-architecture.html`](docs/existing-vs-integrator-architecture.html)
+
+| Dimension | Existing Enterprise Stack (As-Is) | With Choreo Labs Integrator 5.1 Overlay |
+|---|---|---|
+| **Core Systems** | Siloed Payments, ERP/XML, Banking, and Insurance platforms | Kept completely untouched — connected once via ESB mediation (`17` routes) |
+| **Legacy Protocols** | XML/EDI feeds and point-to-point batch scripts | Real-time Apache Synapse XML-to-JSON transformation (`POST /esb/xml/purchase-order`) |
+| **AI Tool Access** | Uncontrolled scripts or hardcoded mock JSON | Governed Streamable HTTP MCP Server (`8` read-only tools) |
+| **AI Security & PII** | Raw customer data sent straight to external LLMs | Centralized AI Gateway (`1 ms` prompt injection shield + Card/SSN/Email/Phone masking) |
+| **Write Governance** | Risky unsupervised mutations or manual swivel-chair ops | Durable HITL approval gates (**Supervisor**, **Planner**, **Loan Officer**, **Advisor**) + PostgreSQL receipts |
+
+### How Each Domain Agent Helps Across Existing Systems
+
+- **Payments Recovery Agent:** inspects open flagged queues, stuck transfers, and duplicate charges, then escalates refunds through a **Supervisor** gate.
+- **ERP Supply Chain Agent:** checks low-stock alerts across hubs, creates replenishment purchase orders, and reconciles payments against unpaid POs through a **Planner / Finance** gate.
+- **SME Lending Agent:** pulls banking, payment turnover, and insurance collateral in parallel to check Debt Service Ratio under 40%, then drafts a pre-approval for a **Loan Officer** gate.
+- **Customer 360 Agent:** checks data consent first, pulls all four domains in parallel, finds coverage gaps, and proposes one tailored offer for an **Advisor** gate.
+
 ---
 
 ## Visual Architecture & Designer Views
@@ -149,7 +178,9 @@ docker compose down -v    # Stop and wipe PostgreSQL volume for a clean 3,530-ro
 ├── esb_gateway/        # Apache Synapse ESB APIs (16 REST routes + XML-to-JSON bridge on :8290)
 ├── core_backend/       # FastAPI + PostgreSQL 18 schema, 3,530-row deterministic seeder & audit store (:8080)
 ├── web/                # Apple-HIG inspired adaptive Light/Dark Showcase UI (HTML, CSS, Vanilla JS)
-├── docs/               # Animated HTML architecture drawing, GIF & IDE/UI screenshots
+├── docs/               # Animated HTML architecture drawings, GIFs & IDE/UI screenshots
+├── PRESENTER-GUIDE.md  # Full live presentation walkthrough & ready-to-paste test prompts
+├── DEMO-SCRIPT.md      # 5-minute executive demo quick script
 ├── scripts/            # Environment helper scripts
 ├── docker-compose.yml  # 5-service stack with healthchecks and persistent volumes
 ├── run.sh / stop.sh    # One-command lifecycle scripts
