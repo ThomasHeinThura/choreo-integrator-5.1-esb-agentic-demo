@@ -1,0 +1,165 @@
+# Pull-only Docker Compose stack using prebuilt multi-arch (amd64 + arm64) images
+# from GitHub Container Registry (GHCR). Zero local compilation required.
+#
+# Usage:
+#   cp .env.example .env   # add MODEL_SERVICE_URL, MODEL_API_KEY, MODEL_DEPLOYMENT_ID
+#   IMAGE_TAG=v1.0.0 docker compose -f docker-compose.ghcr.yml pull
+#   IMAGE_TAG=v1.0.0 docker compose -f docker-compose.ghcr.yml up -d --wait
+#   ./scripts/connect-icp.sh
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: choreo-postgres
+    environment:
+      POSTGRES_DB: enterprise_core
+      POSTGRES_USER: choreo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-choreo_demo_pass}
+    ports:
+      - "127.0.0.1:5439:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U choreo -d enterprise_core"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  control-plane:
+    image: wso2/wso2-integration-control-plane:2.1.0
+    container_name: choreo-control-plane
+    ports:
+      - "127.0.0.1:9446:9446"
+      - "127.0.0.1:9445:9445"
+    volumes:
+      - icp_data:/home/wso2carbon/wso2-integration-control-plane-2.1.0/bin/database
+    healthcheck:
+      test: ["CMD-SHELL", "curl -skf https://localhost:9446/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+    restart: unless-stopped
+
+  core-backend:
+    image: ghcr.io/thomasheinthura/choreo-showcase-core-backend:${IMAGE_TAG:-latest}
+    container_name: choreo-core-backend
+    environment:
+      DATABASE_URL: postgresql://choreo:${POSTGRES_PASSWORD:-choreo_demo_pass}@postgres:5432/enterprise_core
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 8s
+      timeout: 5s
+      retries: 10
+      start_period: 12s
+    restart: unless-stopped
+
+  esb-gateway:
+    image: ghcr.io/thomasheinthura/choreo-showcase-esb-gateway:${IMAGE_TAG:-latest}
+    container_name: choreo-esb-gateway
+    environment:
+      ICP_ENV: ${ICP_ENV:-dev}
+      ICP_PROJECT: ${ICP_PROJECT:-enterprise-showcase}
+      ICP_INTEGRATION: esb-gateway
+      ICP_RUNTIME: esb-gateway-01
+      ICP_SERVER_URL: https://control-plane:9445
+      ICP_SECRET: ${ICP_SECRET_ESB:-${ICP_SECRET:-}}
+    ports:
+      - "127.0.0.1:8290:8290"
+      - "127.0.0.1:9164:9164"
+    depends_on:
+      core-backend:
+        condition: service_healthy
+      control-plane:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8290/esb/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+    restart: unless-stopped
+
+  mcp-server:
+    image: ghcr.io/thomasheinthura/choreo-showcase-mcp-server:${IMAGE_TAG:-latest}
+    container_name: choreo-mcp-server
+    environment:
+      ESB_BASE_URL: http://esb-gateway:8290/esb/v1
+      ICP_ENV: ${ICP_ENV:-dev}
+      ICP_PROJECT: ${ICP_PROJECT:-enterprise-showcase}
+      ICP_INTEGRATION: mcp-server
+      ICP_RUNTIME: mcp-server-01
+      ICP_SERVER_URL: https://control-plane:9445
+      ICP_SECRET: ${ICP_SECRET_MCP:-${ICP_SECRET:-}}
+    ports:
+      - "127.0.0.1:9091:9091"
+    depends_on:
+      esb-gateway:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -sf -X POST http://localhost:9091/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"hc\",\"version\":\"2.0\"}}}' >/dev/null || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  ai-agent:
+    image: ghcr.io/thomasheinthura/choreo-showcase-ai-agent:${IMAGE_TAG:-latest}
+    container_name: choreo-ai-agent
+    environment:
+      MODEL_SERVICE_URL: ${MODEL_SERVICE_URL:-https://placeholder.invalid/openai/v1}
+      MODEL_API_KEY: ${MODEL_API_KEY:-}
+      MODEL_DEPLOYMENT_ID: ${MODEL_DEPLOYMENT_ID:-gpt-6-luna}
+      MCP_SERVER_URL: http://mcp-server:9091/mcp
+      ESB_BASE_URL: http://esb-gateway:8290/esb/v1
+      ESB_XML_URL: http://esb-gateway:8290/esb/xml
+      BACKEND_BASE_URL: http://core-backend:8080
+      ICP_ENV: ${ICP_ENV:-dev}
+      ICP_PROJECT: ${ICP_PROJECT:-enterprise-showcase}
+      ICP_INTEGRATION: ai-agent
+      ICP_RUNTIME: ai-agent-01
+      ICP_SERVER_URL: https://control-plane:9445
+      ICP_SECRET: ${ICP_SECRET_AGENT:-${ICP_SECRET:-}}
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      mcp-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9090/api/status >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  web-ui:
+    image: ghcr.io/thomasheinthura/choreo-showcase-web-ui:${IMAGE_TAG:-latest}
+    container_name: choreo-web-ui
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      ai-agent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  icp_data:

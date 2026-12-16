@@ -235,7 +235,11 @@ PY
 )"
 
 echo "Applying per-component ICP secrets to esb-gateway, mcp-server, and ai-agent ..."
-(cd "$ROOT_DIR" && docker compose up -d --force-recreate --no-deps esb-gateway mcp-server ai-agent)
+COMPOSE_ARGS=()
+if [[ -z "${COMPOSE_FILE:-}" && ! -f "$ROOT_DIR/docker-compose.yml" && -f "$ROOT_DIR/docker-compose.ghcr.yml" ]]; then
+  COMPOSE_ARGS=(-f "$ROOT_DIR/docker-compose.ghcr.yml")
+fi
+(cd "$ROOT_DIR" && docker compose "${COMPOSE_ARGS[@]}" up -d --force-recreate --no-deps esb-gateway mcp-server ai-agent)
 
 echo "Waiting for all 3 runtimes to register heartbeats in ICP 2.1.0 ..."
 export PROJECT_ID

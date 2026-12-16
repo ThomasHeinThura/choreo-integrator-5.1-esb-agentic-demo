@@ -1,0 +1,198 @@
+name: Build & Release Multi-Arch Docker Images (GHCR)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to publish (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    name: Build ${{ matrix.service.name }} (${{ matrix.platform.arch }})
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - name: core-backend
+            context: ./core_backend
+            dockerfile: ./core_backend/Dockerfile
+          - name: esb-gateway
+            context: ./esb_gateway
+            dockerfile: ./esb_gateway/Dockerfile
+          - name: mcp-server
+            context: ./mcp_server
+            dockerfile: ./mcp_server/Dockerfile
+          - name: ai-agent
+            context: .
+            dockerfile: ./ai_agent/Dockerfile
+          - name: web-ui
+            context: .
+            dockerfile: ./web_app/Dockerfile
+        platform:
+          - arch: amd64
+            os_arch: linux/amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            os_arch: linux/arm64
+            runner: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set lowercase owner & image name
+        id: vars
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "image=${REGISTRY}/${OWNER_LOWER}/choreo-showcase-${{ matrix.service.name }}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image by digest
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service.context }}
+          file: ${{ matrix.service.dockerfile }}
+          platforms: ${{ matrix.platform.os_arch }}
+          outputs: type=image,name=${{ steps.vars.outputs.image }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.service.name }}-${{ matrix.platform.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service.name }}-${{ matrix.platform.arch }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.description=Choreo Labs Integrator 5.1 Enterprise Showcase (${{ matrix.service.name }})
+            org.opencontainers.image.licenses=Apache-2.0
+
+      - name: Export digest
+        run: |
+          mkdir -p /tmp/digests
+          digest="${{ steps.build.outputs.digest }}"
+          touch "/tmp/digests/${digest#sha256:}"
+
+      - name: Upload digest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ matrix.service.name }}-${{ matrix.platform.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: Publish multi-arch manifest (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - core-backend
+          - esb-gateway
+          - mcp-server
+          - ai-agent
+          - web-ui
+
+    steps:
+      - name: Download digests for ${{ matrix.service }}
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/digests
+          pattern: digests-${{ matrix.service }}-*
+          merge-multiple: true
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Create and push multi-arch manifest list
+        working-directory: /tmp/digests
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE="${REGISTRY}/${OWNER_LOWER}/choreo-showcase-${{ matrix.service }}"
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          DIGEST_REFS=$(printf "${IMAGE}@sha256:%s " *)
+          echo "Merging ${DIGEST_REFS} -> ${IMAGE}:${TAG} and ${IMAGE}:latest"
+          docker buildx imagetools create \
+            -t "${IMAGE}:${TAG}" \
+            -t "${IMAGE}:latest" \
+            ${DIGEST_REFS}
+          docker buildx imagetools inspect "${IMAGE}:${TAG}"
+
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs: merge
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create GitHub Release with GHCR compose & assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          cat > /tmp/release-notes.md <<EOF
+          ## Choreo Labs Integrator 5.1 — Enterprise ESB, MCP & Agentic AI Showcase (${TAG})
+
+          Prebuilt multi-architecture (\`linux/amd64\` + \`linux/arm64\`) Docker images published to **GitHub Container Registry (GHCR)** — runs natively on Apple Silicon Macs and Linux/x86 servers with zero local compilation.
+
+          ### Published Images (\`${TAG}\` & \`latest\`)
+          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-web-ui:${TAG}\` (React 19 + Nginx Alpine, ~50 MB)
+          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-ai-agent:${TAG}\` (Ballerina \`ballerina/jvm-runtime:4.0\`, 4 domain agents + guardrails + ICP bridge)
+          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-mcp-server:${TAG}\` (Ballerina \`ballerina/jvm-runtime:4.0\`, 8 read-only MCP tools + ICP bridge)
+          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-esb-gateway:${TAG}\` (Apache Synapse MI 4.7.0, 17 mediation routes + XML-to-JSON bridge + ICP)
+          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-core-backend:${TAG}\` (FastAPI + PostgreSQL 18 deterministic 5,600-record seeder)
+
+          ### Quick Start (No Local Build Required)
+          \`\`\`bash
+          cp .env.example .env
+          # Fill in MODEL_SERVICE_URL, MODEL_API_KEY, MODEL_DEPLOYMENT_ID in .env
+          IMAGE_TAG=${TAG} docker compose -f docker-compose.ghcr.yml pull
+          IMAGE_TAG=${TAG} docker compose -f docker-compose.ghcr.yml up -d --wait
+          ./scripts/connect-icp.sh
+          \`\`\`
+
+          - **Showcase Web UI:** http://localhost:3000
+          - **WSO2 Integration Control Plane (ICP 2.1.0):** https://localhost:9446 (\`admin\` / \`admin\`)
+          - **ESB Health:** http://localhost:8290/esb/v1/health
+          - **Core Backend Swagger:** http://localhost:8080/docs
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file /tmp/release-notes.md
+            gh release upload "$TAG" docker-compose.ghcr.yml .env.example run.sh scripts/connect-icp.sh --clobber
+          else
+            gh release create "$TAG" \
+              --title "Choreo Labs Integrator 5.1 Showcase ${TAG}" \
+              --notes-file /tmp/release-notes.md \
+              docker-compose.ghcr.yml .env.example run.sh scripts/connect-icp.sh
+          fi

@@ -156,6 +156,16 @@ docker compose up -d --build --wait
 ./scripts/connect-icp.sh
 ```
 
+#### Or Pull Prebuilt Multi-Arch Images from GitHub Releases (GHCR — Zero Local Build)
+
+Every GitHub Release (`v*`) publishes multi-architecture (`linux/amd64` + `linux/arm64`) images for all 5 custom services to **GitHub Container Registry (`ghcr.io`)**:
+
+```bash
+IMAGE_TAG=v1.0.0 docker compose -f docker-compose.ghcr.yml pull
+IMAGE_TAG=v1.0.0 docker compose -f docker-compose.ghcr.yml up -d --wait
+./scripts/connect-icp.sh
+```
+
 `./scripts/connect-icp.sh` provisions the **`Enterprise Showcase`** project and its 3 components (`esb-gateway`, `mcp-server`, `ai-agent`) inside WSO2 ICP 2.1.0, generates per-component bound secrets in `.env` (`chmod 600`), restarts the 3 runtimes, and verifies all 3 report **`RUNNING`** in ICP.
 
 ### 3. Open the Consoles & Endpoints
