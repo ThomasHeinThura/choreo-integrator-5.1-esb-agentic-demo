@@ -1,6 +1,6 @@
 # Live Demo Presenter Guide & Test Prompts
 
-A plain-English guide for presenting and testing the Choreo Labs Integrator 5.1 ESB, MCP, and Agentic AI showcase. Use this alongside **[DEMO-PROMPTS-100.md](DEMO-PROMPTS-100.md)** (100 curated prompts across all use cases), [DEMO-SCRIPT.md](DEMO-SCRIPT.md), and the live console at [http://localhost:9090](http://localhost:9090).
+A plain-English guide for presenting and testing the Choreo Labs Integrator 5.1 ESB, MCP, and Agentic AI showcase. Use this alongside **[DEMO-PROMPTS-100.md](DEMO-PROMPTS-100.md)** (100 curated prompts across all use cases), [DEMO-SCRIPT.md](DEMO-SCRIPT.md), the Docker Web UI at [http://localhost:3000](http://localhost:3000), and the WSO2 Integration Control Plane (ICP 2.1.0) at [https://localhost:9446](https://localhost:9446) (`admin` / `admin`).
 
 ---
 
@@ -13,16 +13,17 @@ Run these commands 15 minutes before the session:
 docker compose ps
 ```
 
-Check four things before sharing your screen:
+Check five things before sharing your screen:
 
-1. All 5 Docker containers show `healthy` (`choreo-postgres`, `choreo-core-backend`, `choreo-esb-gateway`, `choreo-mcp-server`, `choreo-ai-agent`).
-2. Open [http://localhost:9090](http://localhost:9090).
-3. Confirm the top health ribbon shows four green dots:
+1. All 7 Docker containers show `healthy` (`choreo-web-ui`, `choreo-control-plane`, `choreo-postgres`, `choreo-core-backend`, `choreo-esb-gateway`, `choreo-mcp-server`, `choreo-ai-agent`).
+2. Open [http://localhost:3000](http://localhost:3000) (dedicated Docker Nginx Web UI — [http://localhost:9090](http://localhost:9090) also works directly).
+3. Open [https://localhost:9446](https://localhost:9446) (`admin` / `admin`) and confirm **Enterprise Showcase** shows all 3 runtimes **`RUNNING`** (`esb-gateway` MI 4.7.0, `mcp-server` BI, `ai-agent` BI).
+4. Confirm the top health ribbon on `:3000` shows four green dots:
    - Model connected (`gpt-6-luna` or your configured deployment)
    - ESB Gateway healthy
    - MCP Server `8 tools ready`
    - PostgreSQL `5,600 records` (or higher after live writes)
-4. Choose Light mode for bright rooms or Dark mode for dim rooms via the top-right toggle. To reset the database back to a clean 5,600-row baseline before a new demo, run `docker compose down -v && ./run.sh`.
+5. Choose Light mode for bright rooms or Dark mode for dim rooms via the top-right toggle. To reset the database back to a clean 5,600-row baseline before a new demo, run `docker compose down -v && ./run.sh`.
 
 ---
 

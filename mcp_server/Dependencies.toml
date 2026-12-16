@@ -358,9 +358,33 @@ dependencies = [
 	{org = "ballerina", name = "mcp"},
 	{org = "ballerina", name = "otel"},
 	{org = "ballerina", name = "url"},
-	{org = "ballerinai", name = "observe"}
+	{org = "ballerinai", name = "observe"},
+	{org = "wso2", name = "icp.runtime.bridge"}
 ]
 modules = [
 	{org = "choreo_demo", packageName = "mcp_server", moduleName = "mcp_server"}
+]
+
+[[package]]
+org = "wso2"
+name = "icp.runtime.bridge"
+version = "2.0.0"
+dependencies = [
+	{org = "ballerina", name = "crypto"},
+	{org = "ballerina", name = "file"},
+	{org = "ballerina", name = "http"},
+	{org = "ballerina", name = "io"},
+	{org = "ballerina", name = "jballerina.java"},
+	{org = "ballerina", name = "jwt"},
+	{org = "ballerina", name = "lang.array"},
+	{org = "ballerina", name = "lang.runtime"},
+	{org = "ballerina", name = "log"},
+	{org = "ballerina", name = "observe"},
+	{org = "ballerina", name = "task"},
+	{org = "ballerina", name = "time"},
+	{org = "ballerina", name = "uuid"}
+]
+modules = [
+	{org = "wso2", packageName = "icp.runtime.bridge", moduleName = "icp.runtime.bridge"}
 ]
 

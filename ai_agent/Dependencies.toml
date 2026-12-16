@@ -550,9 +550,33 @@ dependencies = [
 	{org = "ballerina", name = "url"},
 	{org = "ballerina", name = "uuid"},
 	{org = "ballerinai", name = "observe"},
-	{org = "ballerinax", name = "ai.azure"}
+	{org = "ballerinax", name = "ai.azure"},
+	{org = "wso2", name = "icp.runtime.bridge"}
 ]
 modules = [
 	{org = "choreo_demo", packageName = "ai_agent", moduleName = "ai_agent"}
+]
+
+[[package]]
+org = "wso2"
+name = "icp.runtime.bridge"
+version = "2.0.0"
+dependencies = [
+	{org = "ballerina", name = "crypto"},
+	{org = "ballerina", name = "file"},
+	{org = "ballerina", name = "http"},
+	{org = "ballerina", name = "io"},
+	{org = "ballerina", name = "jballerina.java"},
+	{org = "ballerina", name = "jwt"},
+	{org = "ballerina", name = "lang.array"},
+	{org = "ballerina", name = "lang.runtime"},
+	{org = "ballerina", name = "log"},
+	{org = "ballerina", name = "observe"},
+	{org = "ballerina", name = "task"},
+	{org = "ballerina", name = "time"},
+	{org = "ballerina", name = "uuid"}
+]
+modules = [
+	{org = "wso2", packageName = "icp.runtime.bridge", moduleName = "icp.runtime.bridge"}
 ]
 

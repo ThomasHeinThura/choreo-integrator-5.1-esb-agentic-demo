@@ -6,3 +6,4 @@ distribution = "2201.14.2"
 
 [build-options]
 observabilityIncluded = true
+remoteManagement = true

@@ -17,18 +17,22 @@ COPY ai_agent/*.bal ./
 
 RUN bal build --offline --locking-mode=soft || bal build --locking-mode=soft
 
-FROM eclipse-temurin:25-jre
+FROM ballerina/jvm-runtime:4.0
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
+USER root
+RUN apk add --no-cache bash curl \
+    && addgroup -S troupe \
+    && adduser -S -s /bin/bash -g 'ballerina' -G troupe -D ballerina
 
 WORKDIR /app
 COPY --from=builder /src/target/bin/ai_agent.jar /app/ai_agent.jar
 COPY --from=web-builder /web /app/web
 COPY ai_agent/entrypoint.sh /app/entrypoint.sh
-RUN chmod +x /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh && chown -R ballerina:troupe /app
 
-EXPOSE 9090
+USER ballerina
+
+EXPOSE 9090 9264
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=25s --retries=6 \
     CMD curl -sf http://localhost:9090/api/status >/dev/null || exit 1

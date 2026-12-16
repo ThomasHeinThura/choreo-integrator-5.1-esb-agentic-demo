@@ -145,26 +145,36 @@ MODEL_API_KEY=<your-api-key>
 MODEL_DEPLOYMENT_ID=gpt-4o
 ```
 
-### 2. Build and Start All 5 Services
+### 2. Build and Start All 7 Docker Containers (Including Web UI & ICP 2.1.0)
+
+No local `npm run` or `bal run` is required — every tier runs in Docker (with official slim **`ballerina/jvm-runtime:4.0`** runtime images for `mcp-server` and `ai-agent`, **`nginx:1.27-alpine`** for `web-ui`, **`wso2/wso2mi:4.7.0`** for `esb-gateway`, and **`wso2/wso2-integration-control-plane:2.1.0`** for ICP):
 
 ```bash
-./run.sh
-# or directly:
+./run.sh --rebuild
+# or step by step:
 docker compose up -d --build --wait
+./scripts/connect-icp.sh
 ```
 
-### 3. Open the Showcase Console
+`./scripts/connect-icp.sh` provisions the **`Enterprise Showcase`** project and its 3 components (`esb-gateway`, `mcp-server`, `ai-agent`) inside WSO2 ICP 2.1.0, generates per-component bound secrets in `.env` (`chmod 600`), restarts the 3 runtimes, and verifies all 3 report **`RUNNING`** in ICP.
 
-- **Showcase UI & AI Agents Console:** [http://localhost:9090](http://localhost:9090)
-- **ESB Health Probe:** [http://localhost:8290/esb/v1/health](http://localhost:8290/esb/v1/health)
-- **Core Backend OpenAPI Docs:** [http://localhost:8080/docs](http://localhost:8080/docs)
-- **MCP Server Endpoint:** `http://localhost:9091/mcp` (Streamable HTTP)
+### 3. Open the Consoles & Endpoints
+
+| Container | Base Runtime | URL / Port | Purpose |
+|---|---|---|---|
+| `choreo-web-ui` | `nginx:1.27-alpine` (50 MB) | [http://localhost:3000](http://localhost:3000) | **Primary React 19 Showcase Console** (proxies `/api/*` to `ai-agent:9090`) |
+| `choreo-control-plane` | `wso2/wso2-integration-control-plane:2.1.0` | [https://localhost:9446](https://localhost:9446) | **WSO2 Integration Control Plane** (`admin` / `admin`) — live MI + BI fleet view |
+| `choreo-ai-agent` | `ballerina/jvm-runtime:4.0` | [http://localhost:9090](http://localhost:9090) | Choreo Labs Integrator 5.1 Agent Runtime (4 agents, AI Gateway, HITL, MCP client) |
+| `choreo-mcp-server` | `ballerina/jvm-runtime:4.0` | `http://localhost:9091/mcp` | Choreo Labs Integrator 5.1 Streamable HTTP MCP Server (8 read-only tools) |
+| `choreo-esb-gateway` | `wso2/wso2mi:4.7.0` | [http://localhost:8290/esb/v1/health](http://localhost:8290/esb/v1/health) | Apache Synapse ESB (16 REST routes + XML-to-JSON bridge + Management API `:9164`) |
+| `choreo-core-backend` | `python:3.12-slim` | [http://localhost:8080/docs](http://localhost:8080/docs) | Enterprise Core REST API (FastAPI + OpenAPI) |
+| `choreo-postgres` | `postgres:18-alpine` | `localhost:5439` | Live PostgreSQL 18 database (**5,600+ seeded records** + audit receipts) |
 
 ### 4. Stop (or Reset Seed Data)
 
 ```bash
-./stop.sh                 # Stop containers, keep PostgreSQL data
-docker compose down -v    # Stop and wipe PostgreSQL volume for a clean 3,530-row reseed
+./stop.sh                 # Stop containers, keep PostgreSQL & ICP state
+docker compose down -v    # Stop and wipe volumes for a clean 5,600-row reseed
 ```
 
 ---
@@ -173,17 +183,18 @@ docker compose down -v    # Stop and wipe PostgreSQL volume for a clean 3,530-ro
 
 ```text
 .
-├── ai_agent/           # Choreo Labs Integrator 5.1 (Ballerina) 4 agents, guardrails, HITL & web proxy (:9090)
-├── mcp_server/         # Ballerina Streamable HTTP MCP Server with 8 ESB-backed tools (:9091/mcp)
-├── esb_gateway/        # Apache Synapse ESB APIs (16 REST routes + XML-to-JSON bridge on :8290)
-├── core_backend/       # FastAPI + PostgreSQL 18 schema, 3,530-row deterministic seeder & audit store (:8080)
-├── web/                # Apple-HIG inspired adaptive Light/Dark Showcase UI (HTML, CSS, Vanilla JS)
+├── web_app/            # React 19 + TypeScript + Vite + Tailwind v4 Showcase UI + Nginx Dockerfile (:3000)
+├── ai_agent/           # Choreo Labs Integrator 5.1 (Ballerina) 4 agents, guardrails, HITL & ICP bridge (:9090)
+├── mcp_server/         # Ballerina Streamable HTTP MCP Server with 8 ESB-backed tools & ICP bridge (:9091/mcp)
+├── esb_gateway/        # Apache Synapse ESB 4.7.0 APIs (16 REST routes + XML-to-JSON bridge) & ICP config (:8290)
+├── core_backend/       # FastAPI + PostgreSQL 18 schema, 5,600+ row deterministic seeder & audit store (:8080)
+├── web/                # Prebuilt static React bundle (served by ai-agent:9090 fallback)
 ├── docs/               # Animated HTML architecture drawings, GIFs & IDE/UI screenshots
 ├── DEMO-PROMPTS-100.md # 100 copy-paste test prompts across all 5 use cases & guardrail flags
 ├── PRESENTER-GUIDE.md  # Full live presentation walkthrough & ready-to-paste test prompts
 ├── DEMO-SCRIPT.md      # 5-minute executive demo quick script
-├── scripts/            # Environment helper scripts
-├── docker-compose.yml  # 5-service stack with healthchecks and persistent volumes
+├── scripts/            # ICP auto-connect (connect-icp.sh) & env sync helper scripts
+├── docker-compose.yml  # 7-service stack (Web UI, ICP 2.1.0, AI Agent, MCP, ESB, Core API, Postgres)
 ├── run.sh / stop.sh    # One-command lifecycle scripts
 └── .env.example        # Safe configuration template (no secrets)
 ```

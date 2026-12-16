@@ -5,6 +5,7 @@ import ballerina/log;
 import ballerina/time;
 import ballerina/url;
 import ballerina/uuid;
+import wso2/icp.runtime.bridge as _;
 
 listener http:Listener apiListener = new (9090, timeout = 120);
 
@@ -87,13 +88,17 @@ isolated function buildApprovalResponse(string agentId, string sessionId, ai:App
             toolDescription: r.toolDescription,
             arguments: r.arguments
         };
-    string toolNames = string:'join(", ", ...from ApprovalItem i in items select i.toolName);
+    string toolNames = string:'join(", ", ...from ApprovalItem i in items
+                select i.toolName);
     recordAuditEvent(agentId, sessionId, "PAUSED_FOR_HUMAN_APPROVAL", string `Paused awaiting human decision for: ${toolNames}`);
-    TraceStep[] allSteps = [...traceSteps, {
-        stepType: "HITL_GATE",
-        name: toolNames,
-        detail: "Choreo Labs Integrator 5.1 durable agent paused before executing ESB write action"
-    }];
+    TraceStep[] allSteps = [
+        ...traceSteps,
+        {
+            stepType: "HITL_GATE",
+            name: toolNames,
+            detail: "Choreo Labs Integrator 5.1 durable agent paused before executing ESB write action"
+        }
+    ];
     return {
         status: "AWAITING_APPROVAL",
         agentId: agentId,

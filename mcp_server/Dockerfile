@@ -8,17 +8,21 @@ COPY *.bal ./
 
 RUN bal build --offline || bal build
 
-FROM eclipse-temurin:25-jre
+FROM ballerina/jvm-runtime:4.0
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
+USER root
+RUN apk add --no-cache bash curl \
+    && addgroup -S troupe \
+    && adduser -S -s /bin/bash -g 'ballerina' -G troupe -D ballerina
 
 WORKDIR /app
 COPY --from=builder /src/target/bin/mcp_server.jar /app/mcp_server.jar
 COPY entrypoint.sh /app/entrypoint.sh
-RUN chmod +x /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh && chown -R ballerina:troupe /app
 
-EXPOSE 9091
+USER ballerina
+
+EXPOSE 9091 9264
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=6 \
     CMD curl -sf -X POST http://localhost:9091/mcp \

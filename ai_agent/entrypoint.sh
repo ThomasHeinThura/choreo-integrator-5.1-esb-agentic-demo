@@ -12,5 +12,19 @@ backendBaseUrl = "${BACKEND_BASE_URL:-http://core-backend:8080}"
 webDir = "/app/web"
 EOF
 
+cat >> /tmp/Config.toml <<EOF
+
+[wso2.icp.runtime.bridge]
+environment = "${ICP_ENV:-dev}"
+project = "${ICP_PROJECT:-enterprise-showcase}"
+integration = "${ICP_INTEGRATION:-ai-agent}"
+runtime = "${ICP_RUNTIME:-ai-agent-01}"
+secret = "${ICP_SECRET:-pending-icp-connect-placeholder-32b}"
+serverUrl = "${ICP_SERVER_URL:-https://control-plane:9445}"
+runtimeHostUrl = "http://ai-agent:9090"
+runtimeIdFile = "/tmp/.icp_runtime_id"
+enableWorkflowManagement = false
+EOF
+
 export BAL_CONFIG_FILES="/tmp/Config.toml"
-exec java -jar /app/ai_agent.jar
+exec java --enable-native-access=ALL-UNNAMED -XX:+ExitOnOutOfMemoryError -jar /app/ai_agent.jar
