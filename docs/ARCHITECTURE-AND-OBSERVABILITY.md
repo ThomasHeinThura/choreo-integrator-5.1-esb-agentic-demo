@@ -65,6 +65,10 @@ You view **both Metrics and Logs directly inside ICP (`https://localhost:9446`)*
 | `mcp-server` (BI) | `ballerina/log` + `ballerinax/metrics.logs:1.2.1` | `ballerina-application-logs-*`, `ballerina-metrics-logs-*` | Live **Metrics** for `/mcp` calls + searchable **Logs** |
 | `esb-gateway` (MI 4.7.0) | `wso2carbon.log` (ISO-8601 + `[icp.runtimeId=...]`) + `[mediation] flow.statistics` (`SYNAPSE_ANALYTICS_DATA`) | `mi-application-logs-*`, `mi-metrics-logs-*` | Live **API Metrics** (`/esb/v1`, `/esb/xml`), auto-discovered Synapse REST APIs, and searchable **Logs** |
 
+| Live Runtime Metrics Inside ICP (`https://localhost:9446`) | Live Searchable Logs Inside ICP (`https://localhost:9446`) |
+|---|---|
+| ![WSO2 ICP Live Metrics](images/icp-metrics.png) | ![WSO2 ICP Live Logs](images/icp-logs.png) |
+
 ---
 
 ## 5. Integration Inventory

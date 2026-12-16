@@ -93,6 +93,12 @@ docker compose up -d --wait     # Boot all 9 containers, auto-seed 5,600 rows & 
 |---|---|
 | ![Integrator 5.1 AI Agent Designer](docs/images/integrator-agent-designer.png) | ![Showcase Console Dark](docs/images/showcase-ui-dark.png) |
 
+### WSO2 Integration Control Plane (ICP 2.1.0 — Live OpenSearch Metrics & Logs)
+
+| Live Runtime Metrics in ICP (OpenSearch) | Live Centralized Logs in ICP (OpenSearch) |
+|---|---|
+| ![WSO2 ICP Live Metrics](docs/images/icp-metrics.png) | ![WSO2 ICP Live Logs](docs/images/icp-logs.png) |
+
 ---
 
 ## The 4 Enterprise AI Agents
