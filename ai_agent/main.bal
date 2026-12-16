@@ -342,6 +342,10 @@ service / on apiListener {
         http:Request outReq = new;
         outReq.setHeader("Authorization", string `Bearer ${modelApiKey}`);
         outReq.setHeader("x-litellm-trace-id", string `choreo-${uuid:createType4AsString()}`);
+        if modelServiceUrl.toLowerAscii().includes("openrouter.ai") {
+            outReq.setHeader("HTTP-Referer", "https://github.com/ThomasHeinThura/choreo-integrator-5.1-esb-agentic-demo");
+            outReq.setHeader("X-Title", "Choreo Labs Integrator 5.1 Showcase");
+        }
         outReq.setJsonPayload(forwardBody, "application/json");
         http:Response|http:ClientError upstream = upstreamLlmClient->post("/chat/completions", outReq);
         if upstream is http:ClientError {

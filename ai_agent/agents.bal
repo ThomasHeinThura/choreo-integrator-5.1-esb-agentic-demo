@@ -26,8 +26,25 @@ public isolated function isOpenAiCompatibleMode() returns boolean {
     return !modelServiceUrl.toLowerAscii().includes("azure.com");
 }
 
-public isolated function resolvedProviderLabel() returns string =>
-    isOpenAiCompatibleMode() ? "OpenAI / LiteLLM Gateway" : "Azure Foundry";
+public isolated function resolvedProviderLabel() returns string {
+    if !isOpenAiCompatibleMode() {
+        return "Azure Foundry";
+    }
+    string lower = modelServiceUrl.toLowerAscii();
+    if lower.includes("openrouter.ai") {
+        return "OpenRouter";
+    }
+    if lower.includes("api.openai.com") {
+        return "OpenAI API";
+    }
+    if lower.includes("groq.com") {
+        return "Groq";
+    }
+    if lower.includes("11434") || lower.includes("ollama") {
+        return "Ollama (Local)";
+    }
+    return "OpenAI / LiteLLM Gateway";
+}
 
 public final http:Client upstreamLlmClient = check new (
     modelServiceUrl.endsWith("/") ? modelServiceUrl.substring(0, modelServiceUrl.length() - 1) : modelServiceUrl,

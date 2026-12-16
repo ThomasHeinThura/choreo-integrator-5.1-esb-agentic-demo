@@ -82,7 +82,7 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.description=Choreo Labs Integrator 5.1 Enterprise Showcase (${{ matrix.service.name }})
-            org.opencontainers.image.licenses=Apache-2.0
+            org.opencontainers.image.licenses=MIT
 
       - name: Export digest
         run: |
@@ -161,30 +161,36 @@ jobs:
         run: |
           OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           cat > /tmp/release-notes.md <<EOF
-          ## Choreo Labs Integrator 5.1 — Enterprise ESB, MCP & Agentic AI Showcase (${TAG})
+          ## Choreo Labs Integrator 5.1 — All-in-One ESB, MCP, ICP, OpenSearch & Agentic AI Showcase (${TAG})
 
-          Prebuilt multi-architecture (\`linux/amd64\` + \`linux/arm64\`) Docker images published to **GitHub Container Registry (GHCR)** — runs natively on Apple Silicon Macs and Linux/x86 servers with zero local compilation.
+          Prebuilt multi-architecture (**\`linux/amd64\` + \`linux/arm64\`**) Docker images published to **GitHub Container Registry (GHCR)** under \`${TAG}\` and \`latest\` — runs natively on Apple Silicon Macs and Linux/x86 servers with **zero local compilation**, **5,600 auto-seeded PostgreSQL records**, **WSO2 ICP 2.1.0** live Metrics & Logs via **OpenSearch + Fluent Bit**, and **multi-provider AI model support** (**LiteLLM** with Bearer + automatic \`x-litellm-trace-id\`, **Azure AI Foundry / Azure OpenAI**, **OpenRouter**, **OpenAI API**, **Groq**, and **Local Ollama**).
 
-          ### Published Images (\`${TAG}\` & \`latest\`)
+          > **IMPORTANT — Required AI Model Configuration (\`.env\`)**
+          > Live AI Agent chat and HITL approvals require your LLM credentials in \`.env\` (\`MODEL_PROVIDER\`, \`MODEL_SERVICE_URL\`, \`MODEL_API_KEY\`, \`MODEL_DEPLOYMENT_ID\`). See [docs/SETUP-AND-MODELS.md](https://github.com/${{ github.repository }}/blob/main/docs/SETUP-AND-MODELS.md) for copy-paste recipes for LiteLLM, Azure, OpenRouter, OpenAI, and Ollama.
+
+          ### Published Multi-Arch Images (\`${TAG}\` & \`latest\`)
           - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-web-ui:${TAG}\` (React 19 + Nginx Alpine, ~50 MB)
-          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-ai-agent:${TAG}\` (Ballerina \`ballerina/jvm-runtime:4.0\`, 4 domain agents + guardrails + ICP bridge)
-          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-mcp-server:${TAG}\` (Ballerina \`ballerina/jvm-runtime:4.0\`, 8 read-only MCP tools + ICP bridge)
-          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-esb-gateway:${TAG}\` (Apache Synapse MI 4.7.0, 17 mediation routes + XML-to-JSON bridge + ICP)
+          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-ai-agent:${TAG}\` (\`ballerina/jvm-runtime:4.0\`, 4 domain agents, guardrails, multi-provider LLM, ICP bridge, \`ballerinax/metrics.logs\`)
+          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-mcp-server:${TAG}\` (\`ballerina/jvm-runtime:4.0\`, 8 read-only MCP tools, ICP bridge, \`ballerinax/metrics.logs\`)
+          - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-esb-gateway:${TAG}\` (Apache Synapse MI 4.7.0, 17 routes, XML-to-JSON, Synapse analytics + ICP)
           - \`ghcr.io/${OWNER_LOWER}/choreo-showcase-core-backend:${TAG}\` (FastAPI + PostgreSQL 18 deterministic 5,600-record seeder)
 
-          ### Quick Start (No Local Build Required)
+          ### Quick Start (Pull Prebuilt Images — Zero Local Build)
           \`\`\`bash
+          git clone https://github.com/${{ github.repository }}.git
+          cd choreo-integrator-5.1-esb-agentic-demo
           cp .env.example .env
           # Fill in MODEL_SERVICE_URL, MODEL_API_KEY, MODEL_DEPLOYMENT_ID in .env
-          IMAGE_TAG=${TAG} docker compose -f docker-compose.ghcr.yml pull
-          IMAGE_TAG=${TAG} docker compose -f docker-compose.ghcr.yml up -d --wait
-          ./scripts/connect-icp.sh
+          ./run.sh
           \`\`\`
 
           - **Showcase Web UI:** http://localhost:3000
-          - **WSO2 Integration Control Plane (ICP 2.1.0):** https://localhost:9446 (\`admin\` / \`admin\`)
+          - **WSO2 Integration Control Plane (ICP 2.1.0 — Live Metrics & Logs):** https://localhost:9446 (\`admin\` / \`admin\`)
           - **ESB Health:** http://localhost:8290/esb/v1/health
           - **Core Backend Swagger:** http://localhost:8080/docs
+          - **OpenSearch Indices:** http://localhost:9200/_cat/indices?v
+
+          Licensed under the **MIT License**.
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then
