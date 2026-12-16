@@ -2,6 +2,7 @@ import ballerina/ai;
 import ballerina/http;
 import ballerinax/ai.azure;
 
+configurable string modelProviderMode = "auto";
 configurable string modelServiceUrl = "https://placeholder.invalid/openai/v1";
 configurable string modelApiKey = "";
 configurable string modelDeploymentId = "gpt-6-luna";
@@ -12,14 +13,37 @@ configurable string backendBaseUrl = "http://localhost:8080";
 configurable string webDir = "../web";
 
 public isolated function isLlmConfigured() returns boolean =>
-    modelApiKey.trim().length() > 0 && !modelApiKey.startsWith("<");
+    modelApiKey.trim().length() > 0 && !modelApiKey.startsWith("<") && modelApiKey != "replace-with-your-api-key";
+
+public isolated function isOpenAiCompatibleMode() returns boolean {
+    string mode = modelProviderMode.trim().toLowerAscii();
+    if mode == "openai" || mode == "litellm" {
+        return true;
+    }
+    if mode == "azure" {
+        return false;
+    }
+    return !modelServiceUrl.toLowerAscii().includes("azure.com");
+}
+
+public isolated function resolvedProviderLabel() returns string =>
+    isOpenAiCompatibleMode() ? "OpenAI / LiteLLM Gateway" : "Azure Foundry";
+
+public final http:Client upstreamLlmClient = check new (
+    modelServiceUrl.endsWith("/") ? modelServiceUrl.substring(0, modelServiceUrl.length() - 1) : modelServiceUrl,
+    timeout = 110,
+    httpVersion = http:HTTP_1_1
+);
 
 public final azure:OpenAiModelProvider modelProvider = check new (
-    modelServiceUrl,
+    isOpenAiCompatibleMode() ? "http://127.0.0.1:9090/internal/llm/v1" : modelServiceUrl,
     modelApiKey.trim().length() > 0 ? modelApiKey : "not-configured-yet",
     modelDeploymentId,
-    reasoningEffort = azure:NONE,
-    apiType = azure:CHAT_COMPLETIONS
+    maxTokens = 4096,
+    reasoningEffort = isOpenAiCompatibleMode() ? () : azure:NONE,
+    apiType = azure:CHAT_COMPLETIONS,
+    httpVersion = http:HTTP_1_1,
+    timeout = 110
 );
 
 public final ai:McpToolKit enterpriseMcpToolKit = check new (mcpServerUrl);

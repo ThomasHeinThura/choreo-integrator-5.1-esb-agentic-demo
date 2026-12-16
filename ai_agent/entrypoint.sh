@@ -5,6 +5,7 @@ LOG_DIR="${BI_LOG_DIR:-/var/log/bi/ai-agent}"
 mkdir -p "$LOG_DIR" 2>/dev/null || true
 
 cat > /tmp/Config.toml <<EOF
+modelProviderMode = "${MODEL_PROVIDER:-auto}"
 modelServiceUrl = "${MODEL_SERVICE_URL:-https://placeholder.invalid/openai/v1}"
 modelApiKey = "${MODEL_API_KEY:-}"
 modelDeploymentId = "${MODEL_DEPLOYMENT_ID:-gpt-6-luna}"

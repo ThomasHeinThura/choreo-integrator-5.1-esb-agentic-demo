@@ -296,7 +296,7 @@ service / on apiListener {
             esbLatencyMs: esbLatencyMs,
             esbBaseUrl: esbBaseUrl,
             llmConfigured: isLlmConfigured(),
-            provider: "Azure Foundry",
+            provider: resolvedProviderLabel(),
             model: modelDeploymentId,
             mcpServerUrl: mcpServerUrl,
             mcpToolsCount: toolInfos.length(),
@@ -309,6 +309,55 @@ service / on apiListener {
                 {id: "customer360", name: "Customer 360 Offer Agent"}
             ]
         };
+    }
+
+    resource function post internal/llm/v1/chat/completions(http:Request req) returns http:Response {
+        http:Response res = new;
+        if !isOpenAiCompatibleMode() {
+            res.statusCode = 404;
+            res.setJsonPayload({"error": "internal OpenAI relay disabled in Azure mode"});
+            return res;
+        }
+        string|http:HeaderNotFoundError providedKey = req.getHeader("api-key");
+        string expectedKey = modelApiKey.trim().length() > 0 ? modelApiKey : "not-configured-yet";
+        if providedKey is error || providedKey != expectedKey {
+            res.statusCode = 401;
+            res.setJsonPayload({"error": "unauthorized internal relay request"});
+            return res;
+        }
+        json|http:ClientError body = req.getJsonPayload();
+        if body is http:ClientError {
+            res.statusCode = 400;
+            res.setJsonPayload({"error": body.message()});
+            return res;
+        }
+        json forwardBody = body;
+        if body is map<json> {
+            map<json> cleaned = body.clone();
+            if cleaned.hasKey("reasoning_effort") {
+                _ = cleaned.remove("reasoning_effort");
+            }
+            forwardBody = cleaned;
+        }
+        http:Request outReq = new;
+        outReq.setHeader("Authorization", string `Bearer ${modelApiKey}`);
+        outReq.setHeader("x-litellm-trace-id", string `choreo-${uuid:createType4AsString()}`);
+        outReq.setJsonPayload(forwardBody, "application/json");
+        http:Response|http:ClientError upstream = upstreamLlmClient->post("/chat/completions", outReq);
+        if upstream is http:ClientError {
+            res.statusCode = 502;
+            res.setJsonPayload({"error": {"message": upstream.message()}});
+            return res;
+        }
+        res.statusCode = upstream.statusCode;
+        json|http:ClientError upJson = upstream.getJsonPayload();
+        if upJson is json {
+            res.setJsonPayload(upJson);
+        } else {
+            string|http:ClientError upText = upstream.getTextPayload();
+            res.setTextPayload(upText is string ? upText : "");
+        }
+        return res;
     }
 
     resource function post api/chat(@http:Payload ChatApiRequest req) returns ChatApiResponse|http:BadRequest {

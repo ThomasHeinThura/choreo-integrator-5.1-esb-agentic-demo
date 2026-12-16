@@ -148,6 +148,7 @@ services:
     image: ghcr.io/thomasheinthura/choreo-showcase-ai-agent:${IMAGE_TAG:-latest}
     container_name: choreo-ai-agent
     environment:
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-auto}
       MODEL_SERVICE_URL: ${MODEL_SERVICE_URL:-https://placeholder.invalid/openai/v1}
       MODEL_API_KEY: ${MODEL_API_KEY:-}
       MODEL_DEPLOYMENT_ID: ${MODEL_DEPLOYMENT_ID:-gpt-6-luna}
