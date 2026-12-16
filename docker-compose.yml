@@ -34,6 +34,7 @@ services:
     restart: unless-stopped
 
   core-backend:
+    image: ghcr.io/thomasheinthura/choreo-showcase-core-backend:${IMAGE_TAG:-latest}
     build:
       context: ./core_backend
       dockerfile: Dockerfile
@@ -54,6 +55,7 @@ services:
     restart: unless-stopped
 
   esb-gateway:
+    image: ghcr.io/thomasheinthura/choreo-showcase-esb-gateway:${IMAGE_TAG:-latest}
     build:
       context: ./esb_gateway
       dockerfile: Dockerfile
@@ -82,6 +84,7 @@ services:
     restart: unless-stopped
 
   mcp-server:
+    image: ghcr.io/thomasheinthura/choreo-showcase-mcp-server:${IMAGE_TAG:-latest}
     build:
       context: ./mcp_server
       dockerfile: Dockerfile
@@ -112,6 +115,7 @@ services:
     restart: unless-stopped
 
   ai-agent:
+    image: ghcr.io/thomasheinthura/choreo-showcase-ai-agent:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: ai_agent/Dockerfile
@@ -144,6 +148,7 @@ services:
     restart: unless-stopped
 
   web-ui:
+    image: ghcr.io/thomasheinthura/choreo-showcase-web-ui:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: web_app/Dockerfile

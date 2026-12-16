@@ -6,7 +6,9 @@ A plain-English guide for presenting and testing the Choreo Labs Integrator 5.1 
 
 ## 1. Before You Present (5-Minute Check)
 
-Run these commands 15 minutes before the session:
+> **Prerequisite — AI Model Key Required in `.env`:** Live AI Agent chat and HITL approvals require `MODEL_SERVICE_URL`, `MODEL_API_KEY`, and `MODEL_DEPLOYMENT_ID` in `.env` (Azure AI Foundry / Azure OpenAI or any OpenAI-compatible endpoint). Without `MODEL_API_KEY`, ESB/MCP/PostgreSQL/ICP and 0-LLM Prompt Injection blocks still work, but the 4 agents cannot generate LLM replies.
+
+Run these commands 15 minutes before the session (`./run.sh` pulls the prebuilt multi-arch GHCR images, boots all 7 containers, auto-seeds 5,600 rows, and connects all 3 runtimes into ICP 2.1.0):
 
 ```bash
 ./run.sh
@@ -29,7 +31,7 @@ Check five things before sharing your screen:
 
 ## 2. The 30-Second Opening Pitch
 
-> "Most AI demos just wrap an LLM around fake JSON. Here we built the real enterprise stack. We have 3,530 live records in PostgreSQL across Payments, ERP, Lending, and Insurance. Sitting in front of that is an Apache Synapse ESB with 17 routes, an MCP server exposing 8 read-only tools, and 4 domain AI agents running on Choreo Labs Integrator 5.1. Every prompt passes through an AI Gateway first, and no agent can write to the database without a human clicking Approve."
+> "Most AI demos just wrap an LLM around fake JSON. Here we built the real enterprise stack. We have 5,600 live records in PostgreSQL across Payments, ERP, Lending, and Insurance. Sitting in front of that is an Apache Synapse ESB with 17 routes, an MCP server exposing 8 read-only tools, 4 domain AI agents running on Choreo Labs Integrator 5.1, and WSO2 Integration Control Plane monitoring every runtime live. Every prompt and reply passes through an AI Gateway first, and no agent can write to the database without a human clicking Approve."
 
 ### Explaining How Integrator 5.1 Plugs Into Existing Systems
 
