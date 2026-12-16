@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+LOG_DIR="${BI_LOG_DIR:-/var/log/bi/ai-agent}"
+mkdir -p "$LOG_DIR" 2>/dev/null || true
+
 cat > /tmp/Config.toml <<EOF
 modelServiceUrl = "${MODEL_SERVICE_URL:-https://placeholder.invalid/openai/v1}"
 modelApiKey = "${MODEL_API_KEY:-}"
@@ -10,9 +13,24 @@ esbBaseUrl = "${ESB_BASE_URL:-http://esb-gateway:8290/esb/v1}"
 esbXmlUrl = "${ESB_XML_URL:-http://esb-gateway:8290/esb/xml}"
 backendBaseUrl = "${BACKEND_BASE_URL:-http://core-backend:8080}"
 webDir = "/app/web"
-EOF
 
-cat >> /tmp/Config.toml <<EOF
+[ballerina.observe]
+metricsLogsEnabled = true
+
+[ballerina.log]
+level = "INFO"
+format = "logfmt"
+
+[[ballerina.log.destinations]]
+type = "stderr"
+
+[[ballerina.log.destinations]]
+path = "${LOG_DIR}/app.log"
+
+[ballerinax.metrics.logs]
+logFilePath = "${LOG_DIR}/metrics.log"
+logLevel = "INFO"
+logFormat = "logfmt"
 
 [wso2.icp.runtime.bridge]
 environment = "${ICP_ENV:-dev}"

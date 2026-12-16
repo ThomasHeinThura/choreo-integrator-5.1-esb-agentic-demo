@@ -54,15 +54,15 @@ if [[ -z "$MODEL_KEY_VAL" || "$MODEL_KEY_VAL" == "replace-with-your-api-key" ]];
 fi
 
 if [[ "$BUILD_LOCAL" == "true" ]]; then
-  echo "[BUILD] Building from local source and starting all 7 containers..."
-  docker compose "${COMPOSE_ARGS[@]}" up -d --build --wait
+  echo "[BUILD] Building from local source and starting all 9 showcase containers (incl. OpenSearch + Fluent Bit)..."
+  docker compose ${COMPOSE_ARGS[@]+"${COMPOSE_ARGS[@]}"} up -d --build --wait
 else
   if [[ "$SKIP_PULL" == "false" ]]; then
     echo "[PULL] Pulling prebuilt multi-arch images from GitHub Container Registry (GHCR)..."
-    docker compose "${COMPOSE_ARGS[@]}" pull
+    docker compose ${COMPOSE_ARGS[@]+"${COMPOSE_ARGS[@]}"} pull
   fi
-  echo "[START] Starting all 7 Choreo Labs Integrator 5.1 containers..."
-  docker compose "${COMPOSE_ARGS[@]}" up -d --wait
+  echo "[START] Starting all 9 Choreo Labs Integrator 5.1 containers (incl. OpenSearch + Fluent Bit)..."
+  docker compose ${COMPOSE_ARGS[@]+"${COMPOSE_ARGS[@]}"} up -d --wait
 fi
 
 if [[ "$SKIP_ICP_CONNECT" == "false" && -f "$DIR/scripts/connect-icp.sh" ]]; then
@@ -71,10 +71,11 @@ if [[ "$SKIP_ICP_CONNECT" == "false" && -f "$DIR/scripts/connect-icp.sh" ]]; the
 fi
 
 echo ""
-echo "[OK] Choreo Labs Integrator 5.1 Enterprise Showcase is LIVE (7 containers connected)"
+echo "[OK] Choreo Labs Integrator 5.1 Enterprise Showcase is LIVE (9 containers + OpenSearch connected)"
 echo "     Showcase Web UI (Docker) : http://localhost:3000"
 echo "     Direct AI Agent API / UI : http://localhost:9090"
-echo "     WSO2 Control Plane (ICP) : https://localhost:9446  (admin / admin)"
+echo "     WSO2 Control Plane (ICP) : https://localhost:9446  (admin / admin — live Metrics & Logs!)"
+echo "     OpenSearch API           : http://localhost:9200/_cat/indices?v"
 echo "     ESB Gateway Health       : http://localhost:8290/esb/v1/health"
 echo "     ESB XML-to-JSON Bridge   : http://localhost:8290/esb/xml/purchase-order"
 echo "     MCP Server (8 tools)     : http://localhost:9091/mcp"

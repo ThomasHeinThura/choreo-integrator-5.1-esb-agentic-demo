@@ -17,9 +17,9 @@ docker compose ps
 
 Check five things before sharing your screen:
 
-1. All 7 Docker containers show `healthy` (`choreo-web-ui`, `choreo-control-plane`, `choreo-postgres`, `choreo-core-backend`, `choreo-esb-gateway`, `choreo-mcp-server`, `choreo-ai-agent`).
+1. All 9 running Docker containers show `healthy` / `running` (`choreo-web-ui`, `choreo-control-plane`, `choreo-opensearch`, `choreo-fluent-bit`, `choreo-postgres`, `choreo-core-backend`, `choreo-esb-gateway`, `choreo-mcp-server`, `choreo-ai-agent`).
 2. Open [http://localhost:3000](http://localhost:3000) (dedicated Docker Nginx Web UI — [http://localhost:9090](http://localhost:9090) also works directly).
-3. Open [https://localhost:9446](https://localhost:9446) (`admin` / `admin`) and confirm **Enterprise Showcase** shows all 3 runtimes **`RUNNING`** (`esb-gateway` MI 4.7.0, `mcp-server` BI, `ai-agent` BI).
+3. Open [https://localhost:9446](https://localhost:9446) (`admin` / `admin`) and confirm **Enterprise Showcase → dev** shows all 3 runtimes **`RUNNING`** (`esb-gateway` MI 4.7.0, `mcp-server` BI, `ai-agent` BI) with live **Metrics** and **Logs** populated via OpenSearch!
 4. Confirm the top health ribbon on `:3000` shows four green dots:
    - Model connected (`gpt-6-luna` or your configured deployment)
    - ESB Gateway healthy

@@ -1,5 +1,6 @@
 import ballerina/log;
 import ballerina/mcp;
+import ballerinax/metrics.logs as _;
 import wso2/icp.runtime.bridge as _;
 
 listener mcp:StreamableHttpListener mcpListener = new (9091);

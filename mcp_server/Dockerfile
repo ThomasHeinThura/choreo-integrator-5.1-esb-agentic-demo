@@ -18,7 +18,9 @@ RUN apk add --no-cache bash curl \
 WORKDIR /app
 COPY --from=builder /src/target/bin/mcp_server.jar /app/mcp_server.jar
 COPY entrypoint.sh /app/entrypoint.sh
-RUN chmod +x /app/entrypoint.sh && chown -R ballerina:troupe /app
+RUN chmod +x /app/entrypoint.sh \
+    && mkdir -p /var/log/bi/mcp-server \
+    && chown -R ballerina:troupe /app /var/log/bi
 
 USER ballerina
 

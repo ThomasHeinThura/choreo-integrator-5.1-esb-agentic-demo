@@ -537,6 +537,19 @@ dependencies = [
 ]
 
 [[package]]
+org = "ballerinax"
+name = "metrics.logs"
+version = "1.2.1"
+dependencies = [
+	{org = "ballerina", name = "log"},
+	{org = "ballerina", name = "otel"},
+	{org = "ballerinai", name = "observe"}
+]
+modules = [
+	{org = "ballerinax", packageName = "metrics.logs", moduleName = "metrics.logs"}
+]
+
+[[package]]
 org = "choreo_demo"
 name = "ai_agent"
 version = "2.0.0"
@@ -551,6 +564,7 @@ dependencies = [
 	{org = "ballerina", name = "uuid"},
 	{org = "ballerinai", name = "observe"},
 	{org = "ballerinax", name = "ai.azure"},
+	{org = "ballerinax", name = "metrics.logs"},
 	{org = "wso2", name = "icp.runtime.bridge"}
 ]
 modules = [

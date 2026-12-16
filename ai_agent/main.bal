@@ -5,6 +5,7 @@ import ballerina/log;
 import ballerina/time;
 import ballerina/url;
 import ballerina/uuid;
+import ballerinax/metrics.logs as _;
 import wso2/icp.runtime.bridge as _;
 
 listener http:Listener apiListener = new (9090, timeout = 120);

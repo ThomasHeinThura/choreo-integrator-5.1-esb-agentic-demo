@@ -17,6 +17,26 @@ services:
       retries: 10
     restart: unless-stopped
 
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    container_name: choreo-opensearch
+    environment:
+      discovery.type: single-node
+      plugins.security.disabled: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+    restart: unless-stopped
+
   control-plane:
     image: wso2/wso2-integration-control-plane:2.1.0
     container_name: choreo-control-plane
@@ -25,6 +45,10 @@ services:
       - "127.0.0.1:9445:9445"
     volumes:
       - icp_data:/home/wso2carbon/wso2-integration-control-plane-2.1.0/bin/database
+      - ./observability/icp/deployment.toml:/home/wso2carbon/wso2-config-volume/conf/deployment.toml:ro
+    depends_on:
+      opensearch:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "curl -skf https://localhost:9446/ >/dev/null || exit 1"]
       interval: 10s
@@ -70,6 +94,8 @@ services:
     ports:
       - "127.0.0.1:8290:8290"
       - "127.0.0.1:9164:9164"
+    volumes:
+      - mi_logs:/home/wso2carbon/wso2mi-4.7.0/repository/logs
     depends_on:
       core-backend:
         condition: service_healthy
@@ -91,6 +117,7 @@ services:
     container_name: choreo-mcp-server
     environment:
       ESB_BASE_URL: http://esb-gateway:8290/esb/v1
+      BI_LOG_DIR: /var/log/bi/mcp-server
       ICP_ENV: ${ICP_ENV:-dev}
       ICP_PROJECT: ${ICP_PROJECT:-enterprise-showcase}
       ICP_INTEGRATION: mcp-server
@@ -99,6 +126,8 @@ services:
       ICP_SECRET: ${ICP_SECRET_MCP:-${ICP_SECRET:-}}
     ports:
       - "127.0.0.1:9091:9091"
+    volumes:
+      - bi_logs_mcp:/var/log/bi/mcp-server
     depends_on:
       esb-gateway:
         condition: service_healthy
@@ -128,6 +157,7 @@ services:
       ESB_BASE_URL: http://esb-gateway:8290/esb/v1
       ESB_XML_URL: http://esb-gateway:8290/esb/xml
       BACKEND_BASE_URL: http://core-backend:8080
+      BI_LOG_DIR: /var/log/bi/ai-agent
       ICP_ENV: ${ICP_ENV:-dev}
       ICP_PROJECT: ${ICP_PROJECT:-enterprise-showcase}
       ICP_INTEGRATION: ai-agent
@@ -136,6 +166,8 @@ services:
       ICP_SECRET: ${ICP_SECRET_AGENT:-${ICP_SECRET:-}}
     ports:
       - "127.0.0.1:9090:9090"
+    volumes:
+      - bi_logs_agent:/var/log/bi/ai-agent
     depends_on:
       mcp-server:
         condition: service_healthy
@@ -145,6 +177,42 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+    restart: unless-stopped
+
+  opensearch-init:
+    image: curlimages/curl:8.11.1
+    container_name: choreo-opensearch-init
+    volumes:
+      - ./observability/opensearch/index-template-request.json:/setup/index-template-request.json:ro
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    command:
+      [
+        "sh",
+        "-c",
+        "curl -sf -X PUT http://opensearch:9200/_index_template/wso2_integration_application_log_template -H 'Content-Type: application/json' -d @/setup/index-template-request.json >/dev/null && echo 'OpenSearch index template installed.'",
+      ]
+    restart: "no"
+
+  fluent-bit:
+    image: fluent/fluent-bit:3.2
+    container_name: choreo-fluent-bit
+    environment:
+      MI_LOG_FILE_NAME: wso2carbon.log
+      MI_ANALYTICS_LOG_FILE_NAME: wso2carbon.log
+    ports:
+      - "127.0.0.1:2020:2020"
+    volumes:
+      - ./observability/fluent-bit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - ./observability/fluent-bit/parsers.conf:/fluent-bit/etc/parsers.conf:ro
+      - ./observability/fluent-bit/scripts:/fluent-bit/scripts:ro
+      - bi_logs_mcp:/var/log/bi/mcp-server:ro
+      - bi_logs_agent:/var/log/bi/ai-agent:ro
+      - mi_logs:/var/log/mi:ro
+    depends_on:
+      opensearch-init:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   web-ui:
@@ -169,3 +237,7 @@ services:
 volumes:
   pg_data:
   icp_data:
+  opensearch_data:
+  mi_logs:
+  bi_logs_mcp:
+  bi_logs_agent:

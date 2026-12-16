@@ -28,6 +28,17 @@ if ! curl -sk -o /dev/null "${ICP_BASE_URL}/config.json"; then
   exit 1
 fi
 
+# Apply official WSO2 OpenSearch index template idempotently when OpenSearch is running
+OS_URL="${OPENSEARCH_URL:-http://localhost:9200}"
+OS_TMPL="$ROOT_DIR/observability/opensearch/index-template-request.json"
+if [[ -f "$OS_TMPL" ]] && curl -sf "${OS_URL}/_cluster/health" >/dev/null 2>&1; then
+  if curl -sf -X PUT "${OS_URL}/_index_template/wso2_integration_application_log_template" \
+      -H 'Content-Type: application/json' \
+      -d @"$OS_TMPL" >/dev/null; then
+    echo "Applied OpenSearch index template (wso2_integration_application_log_template)."
+  fi
+fi
+
 export ICP_BASE_URL ICP_USER ICP_PASS PROJECT_HANDLE PROJECT_NAME ENV_HANDLE ENV_FILE ROTATE_SECRET
 
 PROJECT_ID="$(python3 - <<'PY'
@@ -239,7 +250,7 @@ COMPOSE_ARGS=()
 if [[ -z "${COMPOSE_FILE:-}" && ! -f "$ROOT_DIR/docker-compose.yml" && -f "$ROOT_DIR/docker-compose.ghcr.yml" ]]; then
   COMPOSE_ARGS=(-f "$ROOT_DIR/docker-compose.ghcr.yml")
 fi
-(cd "$ROOT_DIR" && docker compose "${COMPOSE_ARGS[@]}" up -d --force-recreate --no-deps esb-gateway mcp-server ai-agent)
+(cd "$ROOT_DIR" && docker compose ${COMPOSE_ARGS[@]+"${COMPOSE_ARGS[@]}"} up -d --force-recreate --no-deps esb-gateway mcp-server ai-agent)
 
 echo "Waiting for all 3 runtimes to register heartbeats in ICP 2.1.0 ..."
 export PROJECT_ID

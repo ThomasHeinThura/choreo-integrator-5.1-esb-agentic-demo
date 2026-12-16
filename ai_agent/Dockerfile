@@ -28,7 +28,9 @@ WORKDIR /app
 COPY --from=builder /src/target/bin/ai_agent.jar /app/ai_agent.jar
 COPY --from=web-builder /web /app/web
 COPY ai_agent/entrypoint.sh /app/entrypoint.sh
-RUN chmod +x /app/entrypoint.sh && chown -R ballerina:troupe /app
+RUN chmod +x /app/entrypoint.sh \
+    && mkdir -p /var/log/bi/ai-agent \
+    && chown -R ballerina:troupe /app /var/log/bi
 
 USER ballerina
 

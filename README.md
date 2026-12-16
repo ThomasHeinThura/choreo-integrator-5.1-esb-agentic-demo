@@ -1,6 +1,6 @@
 # Choreo Labs Integrator 5.1 — All-in-One Enterprise ESB, MCP, ICP & Agentic AI Demo
 
-A self-contained, vendor-neutral **7-container Docker showcase** demonstrating **Choreo Labs Integrator 5.1** (Ballerina `2201.14.2` on `ballerina/jvm-runtime:4.0`), **Apache Synapse ESB 4.7.0 mediation**, a **Streamable HTTP MCP server**, **WSO2 Integration Control Plane (ICP 2.1.0)** connected live to all 3 runtimes, **AI Gateway Prompt + Reply guardrails**, **Human-in-the-Loop (HITL) durable approvals**, a **React 19 Docker Web UI**, and a **5,600-record PostgreSQL 18** database seeded automatically on first boot.
+A self-contained, vendor-neutral **9-container Docker showcase** demonstrating **Choreo Labs Integrator 5.1** (Ballerina `2201.14.2` on `ballerina/jvm-runtime:4.0`), **Apache Synapse ESB 4.7.0 mediation**, a **Streamable HTTP MCP server**, **WSO2 Integration Control Plane (ICP 2.1.0)** with **OpenSearch + Fluent Bit live Metrics & Logs** connected to all 3 runtimes, **AI Gateway Prompt + Reply guardrails**, **Human-in-the-Loop (HITL) durable approvals**, a **React 19 Docker Web UI**, and a **5,600-record PostgreSQL 18** database seeded automatically on first boot.
 
 > *"Most AI demos just wrap an LLM around fake JSON. Here we built the real enterprise stack. We have 5,600 live records in PostgreSQL across Payments, ERP, Lending, and Insurance. Sitting in front of that is an Apache Synapse ESB with 17 routes, an MCP server exposing 8 read-only tools, 4 domain AI agents running on Choreo Labs Integrator 5.1, and WSO2 Integration Control Plane monitoring every runtime live. Every prompt and reply passes through an AI Gateway first, and no agent can write to the database without a human clicking Approve."*
 
@@ -49,7 +49,7 @@ MODEL_DEPLOYMENT_ID=gpt-4o
 # MODEL_DEPLOYMENT_ID=gpt-4o-mini
 ```
 
-### Step 2 — Pull Prebuilt Images, Start All 7 Containers & Auto-Connect ICP
+### Step 2 — Pull Prebuilt Images, Start All 9 Containers & Auto-Connect ICP + OpenSearch
 
 **One-command start (recommended):**
 
@@ -61,39 +61,41 @@ Or run the exact steps manually:
 
 ```bash
 docker compose pull                       # Pull prebuilt multi-arch GHCR + official images
-docker compose up -d --wait               # Start all 7 containers & auto-seed 5,600 PG rows
+docker compose up -d --wait               # Start all 9 containers, auto-seed 5,600 PG rows & init OpenSearch
 ./scripts/connect-icp.sh                  # Register ESB (MI), MCP (BI) & AI Agent (BI) in ICP 2.1.0
 ```
 
-*(Running straight from a GitHub Release download without cloning? Use `IMAGE_TAG=v1.0.0 docker compose -f docker-compose.ghcr.yml pull && IMAGE_TAG=v1.0.0 docker compose -f docker-compose.ghcr.yml up -d --wait && ./scripts/connect-icp.sh`.)*
+*(Running straight from a GitHub Release? Use `IMAGE_TAG=v1.1.0 docker compose -f docker-compose.ghcr.yml pull && IMAGE_TAG=v1.1.0 docker compose -f docker-compose.ghcr.yml up -d --wait && ./scripts/connect-icp.sh`.)*
 
 ### Step 3 — Open the Two Live Consoles
 
 1. **Interactive Showcase Console (Docker Web UI):** [http://localhost:3000](http://localhost:3000)
    - Verify the top health ribbon shows **4 green dots**: **Model connected**, **ESB Gateway healthy**, **MCP 8 tools ready**, and **PostgreSQL 5,600 records**.
    - Click any Showcase card (e.g., **Escalate Refund (HITL)** or **Test Prompt Injection Block**) and watch the animated 6-hop **Live Request Flow** on the right.
-2. **WSO2 Integration Control Plane (ICP 2.1.0):** [https://localhost:9446](https://localhost:9446)
+2. **WSO2 Integration Control Plane (ICP 2.1.0 — Live Metrics & Logs):** [https://localhost:9446](https://localhost:9446)
    - Login: **`admin` / `admin`** *(accept the local self-signed TLS cert in your browser)*.
-   - Open **Default Organization → Enterprise Showcase → `dev`** to see all 3 live runtimes **`RUNNING`**:
-     - `esb-gateway` (`MI 4.7.0`) — auto-discovered Synapse REST APIs (`/esb/v1`, `/esb/xml`)
-     - `mcp-server` (`BI`) — auto-discovered Streamable HTTP `/mcp` service
-     - `ai-agent` (`BI`) — auto-discovered Agentic AI runtime
+   - Open **Default Organization → Enterprise Showcase → `dev`** to see all 3 live runtimes **`RUNNING`** — plus click **Metrics** and **Logs** on any component to see live throughput/latency charts and searchable logs queried from OpenSearch right inside ICP:
+     - `esb-gateway` (`MI 4.7.0`) — auto-discovered Synapse REST APIs (`/esb/v1`, `/esb/xml`), live MI Metrics (`mi-metrics-logs-*`), and MI Logs (`mi-application-logs-*`)
+     - `mcp-server` (`BI`) — auto-discovered Streamable HTTP `/mcp` service, live BI Metrics (`ballerina-metrics-logs-*`), and BI Logs (`ballerina-application-logs-*`)
+     - `ai-agent` (`BI`) — auto-discovered Agentic AI runtime, live BI Metrics, and BI Logs
 
 ---
 
-## All 7 Connected Containers (How Everything Fits Together)
+## All 9 Connected Containers (How Everything Fits Together)
 
-Everything is pre-wired on one Docker Compose bridge network — no manual port-forwarding, no `npm run`, no SQL import, and no manual ICP token copy-paste:
+Everything is pre-wired on one Docker Compose bridge network — no manual port-forwarding, no `npm run`, no SQL import, and no manual OpenSearch or ICP setup:
 
 | # | Container | Image (Prebuilt Multi-Arch) | Port / URL | Role & Live Connection |
 |---|---|---|---|---|
 | **1** | `choreo-web-ui` | `ghcr.io/.../choreo-showcase-web-ui` (`nginx:1.27-alpine`, ~50 MB) | [http://localhost:3000](http://localhost:3000) | Primary React 19 Showcase UI; proxies `/api/*` → `ai-agent:9090` |
-| **2** | `choreo-ai-agent` | `ghcr.io/.../choreo-showcase-ai-agent` (`ballerina/jvm-runtime:4.0`) | [http://localhost:9090](http://localhost:9090) | 4 domain AI agents, Prompt + Reply AI Gateway, durable HITL gates; calls `mcp-server:9091`, `esb-gateway:8290`, LLM API, and heartbeats to `control-plane:9445` |
-| **3** | `choreo-mcp-server` | `ghcr.io/.../choreo-showcase-mcp-server` (`ballerina/jvm-runtime:4.0`) | `http://localhost:9091/mcp` | Streamable HTTP MCP Server exposing 8 read-only tools; calls `esb-gateway:8290` and heartbeats to `control-plane:9445` |
-| **4** | `choreo-esb-gateway` | `ghcr.io/.../choreo-showcase-esb-gateway` (`wso2/wso2mi:4.7.0`) | [http://localhost:8290/esb/v1/health](http://localhost:8290/esb/v1/health) | Apache Synapse ESB (16 REST routes + XML-to-JSON bridge); mediates to `core-backend:8080`, exposes Management API `:9164`, and heartbeats to `control-plane:9445` |
+| **2** | `choreo-ai-agent` | `ghcr.io/.../choreo-showcase-ai-agent` (`ballerina/jvm-runtime:4.0`) | [http://localhost:9090](http://localhost:9090) | 4 domain AI agents, Prompt + Reply AI Gateway, HITL gates; exports `ballerinax/metrics.logs` + logs and heartbeats to `control-plane:9445` |
+| **3** | `choreo-mcp-server` | `ghcr.io/.../choreo-showcase-mcp-server` (`ballerina/jvm-runtime:4.0`) | `http://localhost:9091/mcp` | Streamable HTTP MCP Server (8 read-only tools); exports `ballerinax/metrics.logs` + logs and heartbeats to `control-plane:9445` |
+| **4** | `choreo-esb-gateway` | `ghcr.io/.../choreo-showcase-esb-gateway` (`wso2/wso2mi:4.7.0`) | [http://localhost:8290/esb/v1/health](http://localhost:8290/esb/v1/health) | Apache Synapse ESB (17 routes + XML-to-JSON + Management API `:9164`); emits `SYNAPSE_ANALYTICS_DATA` metrics + ISO-8601 logs and heartbeats to `control-plane:9445` |
 | **5** | `choreo-core-backend` | `ghcr.io/.../choreo-showcase-core-backend` (`python:3.12-slim`) | [http://localhost:8080/docs](http://localhost:8080/docs) | Enterprise Core REST API (FastAPI); **auto-seeds 5,600 live records** into PostgreSQL on first startup |
 | **6** | `choreo-postgres` | `postgres:18-alpine` | `localhost:5439` | Live PostgreSQL 18 database (5,600 seeded records + live HITL receipts & guardrail audit logs) |
-| **7** | `choreo-control-plane` | `wso2/wso2-integration-control-plane:2.1.0` | [https://localhost:9446](https://localhost:9446) | WSO2 ICP 2.1.0 central fleet console (`admin`/`admin`) receiving live heartbeats from `esb-gateway`, `mcp-server`, and `ai-agent` (persistent `icp_data` volume) |
+| **7** | `choreo-control-plane` | `wso2/wso2-integration-control-plane:2.1.0` | [https://localhost:9446](https://localhost:9446) | WSO2 ICP 2.1.0 central fleet console (`admin`/`admin`) receiving heartbeats and querying live Metrics & Logs from `opensearch:9200` |
+| **8** | `choreo-opensearch` | `opensearchproject/opensearch:2.19.1` | [http://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v) | Single-node OpenSearch backend (`-Xms512m -Xmx512m`) storing `ballerina-*` and `mi-*` metrics & logs (initialized by 1-shot `choreo-opensearch-init`) |
+| **9** | `choreo-fluent-bit` | `fluent/fluent-bit:3.2` | `localhost:2020` | Lightweight WSO2-configured log & metrics shipper tailing BI + MI shared log volumes into OpenSearch |
 
 ---
 
@@ -241,6 +243,7 @@ docker compose down -v && ./run.sh
 ├── esb_gateway/        # Apache Synapse ESB 4.7.0 APIs (16 REST routes + XML-to-JSON bridge) & ICP config (:8290)
 ├── core_backend/       # FastAPI + PostgreSQL 18 schema, 5,600-row deterministic seeder & audit store (:8080)
 ├── web/                # Prebuilt static React bundle (served by ai-agent:9090 fallback)
+├── observability/      # WSO2 ICP deployment.toml, Fluent Bit parsers/Lua scripts & OpenSearch index template
 ├── docs/               # Animated HTML architecture drawings, GIFs & IDE/UI screenshots
 ├── DEMO-PROMPTS-100.md # 100 copy-paste test prompts across all 5 use cases & guardrail flags
 ├── PRESENTER-GUIDE.md  # Full live presentation walkthrough & ready-to-paste test prompts
